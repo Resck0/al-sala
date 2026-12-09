@@ -56,10 +56,19 @@ body:not(.zoomed) #room{transition-duration:2.6s;transition-timing-function:cubi
 .sp{flex:1}
 .pill{background:#fffffff2;border-radius:6.188rem;padding:0.625rem 1.125rem;font-size:0.8125rem;box-shadow:0 0.25rem 1.125rem #0004;transition:.25s}
 .pill:hover{background:#fff}
-#pro.on,#pro2.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#pro,#pro2{background:#fff;color:var(--acc);border:1.5px solid var(--acc);font-weight:600;overflow:hidden;box-shadow:0 .25rem 1.1rem #d8232a55}
+#pro{position:relative}
+#pro::after,#pro2::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,#d8232a40 40%,#d8232ab0 50%,#d8232a40 60%,transparent 75%);animation:sweepx 3.6s linear infinite}
+#pro{font-size:.9rem;padding:.7rem 1.25rem}
+#pro::before,#pro2::before{content:'';display:inline-block;width:.95em;height:.95em;margin-right:.45em;vertical-align:-.12em;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.500-4-6-9-6Z'/%3E%3C/svg%3E")}
+#pro:hover,#pro2:hover{background:#fff3f3}
+#pro.on,#pro2.on{background:var(--acc);color:#fff;box-shadow:none}
+#pro.on::after,#pro2.on::after{display:none}
+#pro.on::before,#pro2.on::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.500 17.600 4.400 12.500l-1.900 1.900 7 7L22 8.900 20.100 7Z'/%3E%3C/svg%3E")}
+
 .ph{position:relative}
 .propanel{position:absolute;right:1.5rem;top:1.25rem;border:1px solid var(--line);background:#fff;border-radius:6rem;padding:.45rem .9rem;font-size:.75rem;transition:.25s}
-.propanel:hover{border-color:var(--acc)}
+
 .ph .kick{padding-top:.35rem}
 #back{opacity:0;pointer-events:none;transform:translateX(-0.5rem)}
 .zoomed #back{opacity:1;pointer-events:auto;transform:none}
@@ -117,7 +126,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
  #panel{top:auto;height:56vh;border-radius:1.375rem 1.375rem 0 0;transform:translateY(105%)}
  .ph{padding:1.125rem 1.25rem 0}.ph h2{font-size:2rem}.pb{padding:0.75rem 1.25rem 1.25rem}
  .intro h1{font-size:2.25rem}.zoomed .dock{opacity:0;pointer-events:none}
- #pro{display:none}
+ #pro{font-size:.74rem;padding:.5rem .8rem}
  .intro{left:.75rem;bottom:5rem;padding:.6rem .9rem;border-radius:.9rem}.lema{width:15.17rem}
  #tut{display:block}
 }
