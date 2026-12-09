@@ -69,9 +69,10 @@ body:not(.zoomed) #room{transition-duration:2.6s;transition-timing-function:cubi
 #tut.show{opacity:1;pointer-events:auto}
 #tut p{position:absolute;left:0;right:0;bottom:11.5rem;text-align:center;color:#fff;font-size:1.15rem;font-weight:600;line-height:1.35;padding:0 1.5rem}
 #tut small{display:block;margin-top:.5rem;font-size:.78rem;font-weight:400;opacity:.75}
-#tut .tr{position:absolute;bottom:2.05rem;height:1.5rem;border-radius:1rem;z-index:22}
-#tut .fg{position:absolute;left:0;bottom:.15rem;z-index:23;width:3rem;margin-left:-1.5rem;text-align:center;font-size:2.6rem;line-height:1;filter:drop-shadow(0 .2rem .5rem #000a)}
-#tut .dot{position:absolute;left:0;bottom:1.9rem;z-index:22;width:1.8rem;height:1.8rem;margin-left:-.9rem;border-radius:50%;background:#fff;box-shadow:0 0 0 .35rem #ffffff55,0 0 1.2rem #fff}
+#tut .tr{position:absolute;bottom:2.2rem;height:1.2rem;border-radius:1rem;z-index:22}
+#tut .fg{position:absolute;left:0;bottom:2.6rem;z-index:23;width:3rem;height:4rem;margin-left:-1.5rem;color:var(--acc);filter:drop-shadow(0 .2rem .5rem #0009)}
+#tut .fg svg{width:100%;height:100%;display:block;transform:rotate(180deg)}
+#tut .dot{position:absolute;left:0;bottom:2.2rem;z-index:22;width:1.2rem;height:1.2rem;margin-left:-.6rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 .3rem #d71a2140}
 body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shadow .5s}body.tut .intro{opacity:0}.intro{max-width:calc(100vw - 2.8rem);box-sizing:border-box}.lema{height:auto;width:27.5rem;max-width:100%;display:block}
 .zoomed .intro{opacity:0;transform:translateY(0.75rem)}
 .dock{position:fixed;left:50%;bottom:1.125rem;transform:translateX(-50%);z-index:5;display:flex;gap:0.25rem;align-items:center;background:#fffffff2;border-radius:1.125rem;padding:0.5rem 0.625rem;box-shadow:0 0.5rem 1.875rem #0005;max-width:calc(100vw - 1.5rem);overflow-x:auto;scrollbar-width:none;transition:.5s}
@@ -146,7 +147,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 
 <nav class="dock" id="dock"></nav>
 
-<div id="tut"><p>Desliza el dedo por la barra<br>para moverte por la sala<small>Toca para empezar</small></p><div class="tr"></div><div class="dot"></div><div class="fg">👆</div></div>
+<div id="tut"><p>Desliza el dedo por la barra<br>para moverte por la sala<small>Toca para empezar</small></p><div class="tr"></div><div class="dot"></div><div class="fg"><svg viewBox="0 0 48 64"><g fill="currentColor" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"><rect x="3" y="30" width="13" height="23" rx="6.5" transform="rotate(-18 9 41)"/><rect x="10" y="26" width="31" height="35" rx="11"/><rect x="18" y="2" width="13" height="40" rx="6.5"/></g><rect x="20" y="24" width="9" height="20" fill="currentColor"/></svg></div></div>
 <aside id="panel">
   <div class="ph">
     <button class="propanel" id="pro2">Acceso profesionales</button>
@@ -338,9 +339,9 @@ function panTo(v,smooth){if(cur)return;pan=v;room.style.transition=smooth?'trans
 {const tu=$('#tut'),fg=tu.querySelector('.fg'),dot=tu.querySelector('.dot'),tr=tu.querySelector('.tr');let on=false,t0=0;
  const stop=()=>{if(!on)return;on=false;tu.classList.remove('show');document.body.classList.remove('tut');panTo(0,true)};
  const step=now=>{if(!on)return;const t=(now-t0)/1000,vw=innerWidth,cx=vw/2,A=vw*.3;if(t>7.5)return stop();
-   const x=cx+A*Math.sin(t*1.7),xl=cx+A*Math.sin((t-.28)*1.7);   // xl: donde estaba el dedo hace un momento -> estela
+   const x=cx+A*Math.sin(t*1.7),xl=cx+A*Math.sin((t-.5)*1.7);   // xl: donde estaba el dedo hace un momento -> estela
    fg.style.transform=dot.style.transform=`translateX(${x}px)`;
-   tr.style.left=Math.min(x,xl)+'px';tr.style.width=Math.abs(x-xl)+'px';tr.style.background=`linear-gradient(${x>xl?90:270}deg,#fff0,#ffffffd0)`;
+   tr.style.left=Math.min(x,xl)+'px';tr.style.width=Math.abs(x-xl)+'px';tr.style.background=`linear-gradient(${x>xl?90:270}deg,#d71a2100,#d71a21e6)`;
    const s0=Math.max(vw/W,innerHeight/H),rg=Math.max(0,(W*s0-vw)/2);panTo(rg*.75*Math.sin(t*1.7));requestAnimationFrame(step)};
  addEventListener('pointerdown',()=>stop(),true);
  setTimeout(()=>{if(innerWidth>760||cur||W*Math.max(innerWidth/W,innerHeight/H)<innerWidth+40)return;on=true;t0=performance.now();document.body.classList.add('tut');tu.classList.add('show');requestAnimationFrame(step)},900);
