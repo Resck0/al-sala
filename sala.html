@@ -17,6 +17,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
 /* ---------- sala (renders de Blender) ---------- */
 #stage{position:fixed;inset:0;overflow:hidden}
+#stage,#room{touch-action:none}
 #room{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transition:transform 1.2s cubic-bezier(.65,0,.2,1)}
 body:not(.zoomed) #room{transition-duration:2.6s;transition-timing-function:cubic-bezier(.45,0,.25,1)}   /* la vuelta dura lo mismo que el amanecer (TLMS) */
 #room .bg,#sky img,#full img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -287,10 +288,11 @@ let lastG='';$('#dock').innerHTML=ORDER.map(k=>{const c=C[k];const h=(c.g!=lastG
 $('#dock').onclick=e=>{const k=e.target.dataset.k;if(k)open(k)};
 
 // ---------- cámara ----------
+let pan=0;   // desplazamiento lateral de la sala cuando no cabe entera (movil)
 function view(cx,cy,z,pw=0,ph=0){
   const vw=innerWidth,vh=innerHeight,s0=Math.max(vw/W,vh/H),s=s0*z;
   let tx=(vw-pw)/2-cx*s, ty=(vh-ph)/2-cy*s;
-  if(z==1){tx=(vw-W*s)/2;ty=(vh-H*s)/2}
+  if(z==1){const rg=Math.max(0,(W*s-vw)/2);pan=Math.max(-rg,Math.min(rg,pan));tx=(vw-W*s)/2+pan;ty=(vh-H*s)/2}
   else{tx=Math.min(0,Math.max(vw-pw-W*s,tx));ty=Math.min(0,Math.max(vh-ph-H*s,ty))}
   room.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
 }
@@ -306,6 +308,16 @@ async function open(k){const g=++gen;cur=k;tab=0;document.body.classList.add('zo
   if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=7`);toNight(g);await wait(200)}
   if(g==gen)lit(k,g)}
 function close(){const g=++gen;cur=null;document.body.classList.remove('zoomed');render();cam();dark();toDay(g)}   // se apaga la luz y amanece a la vista
+// ---------- recorrer la sala deslizando (cuando no cabe entera) ----------
+function panTo(v,smooth){if(cur)return;pan=v;room.style.transition=smooth?'transform .35s ease-out':'none';cam();clearTimeout(panTo.t);panTo.t=setTimeout(()=>room.style.transition='',smooth?400:80)}
+{let sx=null,p0=0,moved=false;const dk=$('#dock');
+ addEventListener('pointerdown',e=>{if(cur||e.target.closest('.dock,.top,#panel'))return;sx=e.clientX;p0=pan;moved=false});
+ addEventListener('pointermove',e=>{if(sx==null)return;const d=e.clientX-sx;if(Math.abs(d)>8)moved=true;if(moved)panTo(p0+d)});
+ const end=()=>{sx=null};addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ dk.addEventListener('scroll',()=>{const m=dk.scrollWidth-dk.clientWidth;if(m<4||cur)return;const s0=Math.max(innerWidth/W,innerHeight/H),rg=Math.max(0,(W*s0-innerWidth)/2);panTo(rg*(1-2*dk.scrollLeft/m))},{passive:true});
+ requestAnimationFrame(()=>{const m=dk.scrollWidth-dk.clientWidth;if(m>4)dk.scrollLeft=m/2});
+}
 $('#back').onclick=close; addEventListener('keydown',e=>e.key=='Escape'&&close()); addEventListener('resize',cam);
 const proBtns=[$('#pro'),$('#pro2')];proBtns.forEach(b=>b.onclick=()=>{const on=document.body.classList.toggle('is-pro');proBtns.forEach((x,i)=>{x.classList.toggle('on',on);x.textContent=on?(i?'Sesión profesional':'Sesión profesional iniciada'):'Acceso profesionales'})});
 
