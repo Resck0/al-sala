@@ -20,6 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #stage,#room{touch-action:none}
 #room{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transition:transform 1.2s cubic-bezier(.65,0,.2,1)}
 body:not(.zoomed) #room{transition-duration:2.6s;transition-timing-function:cubic-bezier(.45,0,.25,1)}   /* la vuelta dura lo mismo que el amanecer (TLMS) */
+#mir{position:absolute;inset:0;transform:scaleX(-1)}   /* la sala se muestra en espejo: la ventana queda a la derecha */
 #room .bg,#sky img,#full img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sky img{opacity:0}
 .slot{position:absolute;inset:0;opacity:0;transition:opacity 1.6s cubic-bezier(.3,.1,.6,1)}
@@ -43,8 +44,8 @@ body:not(.zoomed) #room{transition-duration:2.6s;transition-timing-function:cubi
 .zoomed .sheen,.dusk .sheen{opacity:0}
 .hit{position:absolute;border-radius:18px}
 .mk{position:absolute;pointer-events:none;transition:opacity .4s}
-.mk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateY(6px);font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;background:#fffffff0;padding:6px 12px;border-radius:99px;box-shadow:0 2px 14px #0005;opacity:0;transition:.25s}
-.hit:hover + .mk span{opacity:1;transform:translate(-50%,-50%)}
+.mk span{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateY(6px) scaleX(-1);font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;background:#fffffff0;padding:6px 12px;border-radius:99px;box-shadow:0 2px 14px #0005;opacity:0;transition:.25s}
+.hit:hover + .mk span{opacity:1;transform:translate(-50%,-50%) scaleX(-1)}
 .zoomed .mk{opacity:0}
 .zoomed .hit{pointer-events:none}
 
@@ -134,13 +135,13 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 </head>
 <body>
 <div id="stage">
-  <div id="room">
+  <div id="room"><div id="mir">
     <img class="bg" src="render/base.jpg?v=7" alt="Salón">
     <div id="day"></div>
     <div id="sky"></div>
     <div id="full"><div class="slot"><img alt=""></div><div class="slot"><img alt=""></div></div>
     <div id="things"></div>
-  </div>
+  </div></div>
 </div>
 
 <div class="top">
@@ -327,7 +328,7 @@ function cam(){
   const [x,y,w,h]=C[cur].slot, mob=innerWidth<=760, pw=mob?0:$('#panel').offsetWidth, ph=mob?innerHeight*.56:0;
   const s0=Math.max(innerWidth/W,innerHeight/H);
   const z=Math.max(1.12,Math.min(1.35,(innerWidth-pw)*.42/(w*s0),(innerHeight-ph)*.5/(h*s0)));
-  view(x+w/2,y+h/2,z,pw,ph);
+  view(W-(x+w/2),y+h/2,z,pw,ph);   // W-x: la sala esta en espejo
 }
 async function open(k){const g=++gen;cur=k;tab=0;document.body.classList.add('zoomed');render();cam();
   // la luz se va encendiendo mientras anochece: nunca queda la sala a oscuras
