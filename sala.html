@@ -131,12 +131,16 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
  .intro{right:.75rem;bottom:5rem;padding:.6rem .9rem;border-radius:.9rem}.lema{width:15.17rem}
  #tut{display:block}
 }
+#v3{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 42%,#4a4d53,#15171a 75%);display:none;touch-action:none}
+#v3.on{display:block}#v3 canvas{width:100%;height:100%;display:block;cursor:grab}#v3 canvas:active{cursor:grabbing}
+#v3 p{position:absolute;left:0;right:0;bottom:2rem;text-align:center;color:#fff;pointer-events:none;font-size:1.05rem}#v3 p span{display:block;opacity:.65;font-size:.8rem;margin-top:.3rem}
+#v3x{position:absolute;top:1rem;right:1rem;width:2.75rem;height:2.75rem;border-radius:50%;background:#fff;color:#111;font-size:1.6rem;line-height:1;z-index:1;box-shadow:0 .25rem 1rem #0006}
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="room"><div id="mir">
-    <img class="bg" src="render/base.jpg?v=9" alt="Salón">
+    <img class="bg" src="render/base.jpg?v=10" alt="Salón">
     <div id="day"></div>
     <div id="sky"></div>
     <div id="full"><div class="slot"><img alt=""></div><div class="slot"><img alt=""></div></div>
@@ -158,6 +162,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 <nav class="dock" id="dock"></nav>
 
 <div id="tut"><p>Desliza el dedo por la barra<br>para moverte por la sala<small>Toca para empezar</small></p><div class="tr"></div><div class="dot"></div><div class="fg"><img src="mano.png" alt=""></div></div>
+<div id="v3"><button id="v3x" aria-label="Cerrar">×</button><canvas></canvas><p><b></b><span>Arrastra para girarlo</span></p></div>
 <aside id="panel">
   <div class="ph">
     <button class="propanel" id="pro2">Acceso profesionales</button>
@@ -177,8 +182,9 @@ const SHADES=[{id:12946,n:'Pantalla cónica cotón crudo',s:'Ø15 cm'},{id:12971
 const LIB='Modelo 3D de biblioteca · ejemplo';
 // El orden de items coincide con las variantes renderizadas en Blender (render/manifest.json)
 const C={
- vent:{g:'Techo',t:'Ventiladores',d:'Se enciende, abre las palas y gira.',
-  items:[{n:'Ventilador retráctil roble',s:'Palas retráctiles · luz LED',mando:{id:11732,n:'Mando ventilador retráctil'},rep:{id:11731,n:'Repuesto ventilador retráctil'}}],extra:['Mando','Repuestos']},
+ vent:{g:'Techo',t:'Ventiladores',d:'Se encienden y giran. El retráctil, además, abre las palas.',
+  items:[{n:'Ventilador retráctil roble',s:'Palas retráctiles · luz LED',mando:{id:11732,n:'Mando ventilador retráctil'},rep:{id:11731,n:'Repuesto ventilador retráctil'}},
+   {id:11825,n:'Ventilador Tauro blanco / madera',s:'Ø76 cm · 3 palas · LED 24W · 3000/4000/6000K'}],extra:['Mando','Repuestos']},
  techo:{g:'Techo',t:'Lámparas de techo',d:'Colgantes, plafones y focos: elige y mira la luz que da cada uno.',
   items:[{id:11153,n:'Plafón Indra blanco',s:'Ø40 cm · LED 48W · 3000/4000/6000K',c:'Plafones'},{id:14998,n:'Plafón Enzo negro',s:'Plafón LED',c:'Plafones'},{id:14999,n:'Plafón Enzo madera',s:'Plafón LED',c:'Plafones'},
    {id:10948,n:'Colgante Aina latón / ámbar',s:'1 × 60W E-27',c:'Colgantes'},{id:10953,n:'Colgante Aina negro / fumé',s:'1 × 60W E-27',c:'Colgantes'},{id:10975,n:'Colgante Antia blanco',s:'1 × 50W GU-10',c:'Colgantes'},
@@ -193,7 +199,7 @@ const C={
 const ORDER=['vent','techo','apli','pie','sobr'];
 const $=s=>document.querySelector(s), things=$('#things'), room=$('#room');
 let cur=null, tab=0; const sel={}, P={};
-const MAN=await (await fetch(R+'manifest.json')).json();
+const MAN=await (await fetch(R+'manifest.json?v=10')).json();
 const pad=n=>String(n).padStart(2,'0');
 
 // ---------- de dia: recortes renderizados del modelo elegido (apagado) + encendido que late ----------
@@ -201,13 +207,13 @@ const day=$('#day');
 function patch(k,box,suf){
   const el=document.createElement('div');el.className='patch';
   Object.assign(el.style,{left:box[0]*W+'px',top:box[1]*H+'px',width:(box[2]-box[0])*W+'px',height:(box[3]-box[1])*H+'px'});
-  el.innerHTML=`<img class="off" src="${R}${k}_0_doff${suf}.jpg?v=9" alt="">`;
+  el.innerHTML=`<img class="off" src="${R}${k}_0_doff${suf}.jpg?v=10" alt="">`;
   day.append(el);return {el,suf};
 }
 // silueta real de cada modelo: de ahi salen el destello, la zona de clic y el encuadre
-const MK=await (await fetch(R+'masks.json')).json(), EL={};
+const MK=await (await fetch(R+'masks.json?v=10')).json(), EL={};
 function place(k){const m=MAN[k],e=EL[k],d=MK[k+'_'+sel[k]],[x0,y0,x1,y1]=d.bb;
-  const bx=m.box[0]*W,by=m.box[1]*H,bw=(m.box[2]-m.box[0])*W,bh=(m.box[3]-m.box[1])*H,u=`url(${R}mask_${k}_${sel[k]}.png)`;
+  const bx=m.box[0]*W,by=m.box[1]*H,bw=(m.box[2]-m.box[0])*W,bh=(m.box[3]-m.box[1])*H,u=`url(${R}mask_${k}_${sel[k]}.png?v=10)`;
   e.sh.forEach(s=>s.remove());
   // un destello por pieza (p. ej. los dos apliques), todos a la vez
   e.sh=d.parts.map(([a,b,c,f])=>{const s=document.createElement('div');s.className='sheen';s.style.setProperty('--d',(x0/W*2.4).toFixed(2)+'s');
@@ -221,7 +227,7 @@ function place(k){const m=MAN[k],e=EL[k],d=MK[k+'_'+sel[k]],[x0,y0,x1,y1]=d.bb;
   C[k].slot=[x0,y0,x1-x0,y1-y0];
 }
 ORDER.forEach(k=>{const m=MAN[k],c=C[k]; sel[k]=0;
-  P[k]=[]; if(k!='vent'){if(m.box2)P[k].push(patch(k,m.box2,'_s')); P[k].push(patch(k,m.box,''))}
+  P[k]=[]; if(m.box2)P[k].push(patch(k,m.box2,'_s')); P[k].push(patch(k,m.box,''));
   const hit=document.createElement('button');hit.className='hit';hit.setAttribute('aria-label',c.t);hit.onclick=()=>open(k);things.append(hit);
   const mk=document.createElement('div');mk.className='mk';mk.innerHTML=`<span>${c.t}</span>`;things.append(mk);
   EL[k]={hit,mk,sh:[]};place(k);
@@ -230,7 +236,7 @@ ORDER.forEach(k=>{const m=MAN[k],c=C[k]; sel[k]=0;
 // ---------- anochecer: timelapse renderizado (sol que cae hasta la noche) ----------
 const sky=$('#sky'),SKY=[],TLMS=2600;   // duracion del timelapse, igual al anochecer que al amanecer
 
-for(let i=1;i<=MAN.K;i++){const im=new Image();im.alt='';im.src=R+(i<MAN.K?'tl_'+i:'night')+'.jpg?v=9';sky.append(im);SKY.push(im)}
+for(let i=1;i<=MAN.K;i++){const im=new Image();im.alt='';im.src=R+(i<MAN.K?'tl_'+i:'night')+'.jpg?v=10';sky.append(im);SKY.push(im)}
 let gen=0,night=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // posicion continua (0 = dia, K = noche) calculada por tiempo real: cada fotograma se funde con el siguiente
 let skyIv=0;
@@ -244,7 +250,7 @@ async function toDay(g){if(await skyTo(0,g))document.body.classList.remove('dusk
 // ---------- de noche: sala completa iluminada solo por la luz elegida ----------
 const FULL=[...document.querySelectorAll('#full .slot')];let fi=0;
 const load=src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=src});
-async function lit(k,g){const src=`${R}full_${k}_${sel[k]}.jpg?v=9`;await load(src);if(g!=gen)return;
+async function lit(k,g){const src=`${R}full_${k}_${sel[k]}.jpg?v=10`;await load(src);if(g!=gen)return;
   const a=FULL[fi^=1],b=FULL[fi^1];a.querySelector('img').src=src;a.style.zIndex=2;b.style.zIndex=1;
   // el ventilador animado va dentro de la misma capa: se funde con ella y empieza a abrirse en el momento del clic
   if(k=='vent'){a.append(fanp);ventPlay()}else{if(fanp.parentNode==a)fanp.remove();setTimeout(()=>{if(cur!='vent')ventStop()},1700)}
@@ -253,18 +259,22 @@ async function lit(k,g){const src=`${R}full_${k}_${sel[k]}.jpg?v=9`;await load(s
 function dark(){FULL.forEach(i=>i.classList.remove('show'));setTimeout(()=>{if(cur!='vent')ventStop()},1000)}
 
 // ---------- ventilador: secuencia real de Blender (encender -> abrir palas -> girar) ----------
-const fb=MAN.vent.fbox||MAN.vent.box,fanp=document.createElement('div');fanp.className='patch';fanp.id='fanp';fanp.innerHTML='<canvas></canvas>';
-Object.assign(fanp.style,{left:fb[0]*W+'px',top:fb[1]*H+'px',width:(fb[2]-fb[0])*W+'px',height:(fb[3]-fb[1])*H+'px'});
-const VO=MAN.vent.open,VL=MAN.vent.loop,VF=[];for(let i=0;i<VO;i++)VF.push(`vent_a_${pad(i)}`);for(let j=1;j<VL;j++)VF.push(`vent_l_${pad(j)}`);
-const cv=fanp.querySelector('canvas'),cx=cv.getContext('2d');let raf=0,VI=null,ready=null;
+const fanp=document.createElement('div');fanp.className='patch';fanp.id='fanp';fanp.innerHTML='<canvas></canvas>';
+// un juego de fotogramas por ventilador: arranque (y apertura de palas en el retractil) + bucle de giro
+const VS=[{o:MAN.vent.open,l:MAN.vent.loop,fb:MAN.vent.fbox||MAN.vent.box,p:'vent'}];if(MAN.vent.v1)VS.push({o:MAN.vent.v1.open,l:MAN.vent.v1.loop,fb:MAN.vent.v1.fbox,p:'vent1'});
+VS.forEach(v=>{v.F=[];for(let i=0;i<v.o;i++)v.F.push(`${v.p}_a_${pad(i)}`);for(let j=1;j<v.l;j++)v.F.push(`${v.p}_l_${pad(j)}`)});
+const cv=fanp.querySelector('canvas'),cx=cv.getContext('2d');let raf=0;
 // se precargan y decodifican todos los fotogramas para que el giro vaya fluido (30 fps, por tiempo real)
-function ventLoad(){if(!ready){VI=VF.map(n=>{const i=new Image();i.src=R+n+'.jpg?v=9';return i});ready=Promise.all(VI.map(i=>i.decode().catch(()=>{})))}return ready}
-const draw=i=>{const im=VI[i];if(im&&im.naturalWidth){if(cv.width!=im.naturalWidth){cv.width=im.naturalWidth;cv.height=im.naturalHeight}cx.drawImage(im,0,0)}};
-async function ventPlay(){const g=gen;clearInterval(raf);if(VI)draw(0);await ventLoad();if(g!=gen||cur!='vent')return;draw(0);
+function ventLoad(v){if(!v.ready){v.I=v.F.map(n=>{const i=new Image();i.src=R+n+'.jpg?v=10';return i});v.ready=Promise.all(v.I.map(i=>i.decode().catch(()=>{})))}return v.ready}
+const draw=(v,i)=>{const im=v.I&&v.I[i];if(im&&im.naturalWidth){if(cv.width!=im.naturalWidth||cv.height!=im.naturalHeight){cv.width=im.naturalWidth;cv.height=im.naturalHeight}cx.drawImage(im,0,0);return 1}};
+async function ventPlay(){const g=gen,v=VS[sel.vent]||VS[0],fb=v.fb;clearInterval(raf);
+  Object.assign(fanp.style,{left:fb[0]*W+'px',top:fb[1]*H+'px',width:(fb[2]-fb[0])*W+'px',height:(fb[3]-fb[1])*H+'px'});
+  if(!draw(v,0))cx.clearRect(0,0,cv.width,cv.height);
+  await ventLoad(v);if(g!=gen||cur!='vent'||v!=(VS[sel.vent]||VS[0]))return;draw(v,0);
   const t0=performance.now();let last=-1;clearInterval(raf);
-  raf=setInterval(()=>{let i=Math.floor((performance.now()-t0)/33.34);if(i>=VO)i=VO-1+((i-VO+1)%VL);if(i!=last){draw(i);last=i}},16)}
+  raf=setInterval(()=>{let i=Math.floor((performance.now()-t0)/33.34);if(i>=v.o)i=v.o-1+((i-v.o+1)%v.l);if(i!=last){draw(v,i);last=i}},16)}
 function ventStop(){clearInterval(raf)}
-setTimeout(ventLoad,1200);
+setTimeout(()=>ventLoad(VS[0]),1200);
 
 // ---------- aire: el balcon esta abierto y los visillos se mueven (ondulacion suave dentro de su silueta) ----------
 const WD=MAN.wind;
@@ -299,7 +309,7 @@ varying vec2 v;uniform sampler2D t0,t1,t2,t3,t4,m;uniform float w1,w2,w3,w4,time
     if(!e){const f=im.naturalWidth/W;t2.drawImage(im,x0*f,y0*f,bw*f,bh*f,0,0,tc.width,tc.height);e={x:mk(tc)};TEX.set(key,e);
       if(TEX.size>16){let o=null;for(const [q,z] of TEX)if(!o||z.t<o[1].t)o=[q,z];gl.deleteTexture(o[1].x);TEX.delete(o[0])}}
     e.t=now;return e.x};
-  const mi=new Image();let mt=null;mi.onload=()=>{mt=mk(mi)};mi.src=R+'curtain.png?v=9';
+  const mi=new Image();let mt=null;mi.onload=()=>{mt=mk(mi)};mi.src=R+'curtain.png?v=10';
   const bg=$('#room .bg');
   const frame=now=>{requestAnimationFrame(frame);if(!mt)return;
     const L=[[bg,1]],f=Math.floor(night);if(f>=1)L.push([SKY[f-1],1]);if(f<SKY.length&&night-f>.002)L.push([SKY[f],night-f]);
@@ -332,7 +342,7 @@ function cam(){
 }
 async function open(k){const g=++gen;cur=k;tab=0;document.body.classList.add('zoomed');render();cam();
   // la luz se va encendiendo mientras anochece: nunca queda la sala a oscuras
-  if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=9`);toNight(g);await wait(200)}
+  if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=10`);toNight(g);await wait(200)}
   if(g==gen)lit(k,g)}
 function close(){const g=++gen;cur=null;document.body.classList.remove('zoomed');render();cam();dark();toDay(g)}   // se apaga la luz y amanece a la vista
 // ---------- recorrer la sala deslizando (cuando no cabe entera) ----------
@@ -375,18 +385,67 @@ function render(){
   $('#tabs').innerHTML=tabs.map((t,i)=>`<button class="${i==tab?'on':''}" data-t="${i}">${t}</button>`).join('');
   const name=tabs[tab]; let h='';
   if(tab==0) h=`<p class="hint">${c.items.length>1?'Elige un modelo: se coloca en la sala y ves la luz que da él solo.':'Modelo colocado en la sala.'}</p>`+c.items.map((p,i)=>(p.c&&p.c!=(c.items[i-1]||{}).c?`<h4 class="grp">${p.c}</h4>`:'')+card(p,i==sel[cur],i==sel[cur]?'En la sala':'',i,cur)).join('')+`<button class="all">Ver todos los ${c.t.toLowerCase()} →</button>`;
-  else if(name=='Mando') h=`<p class="hint">Mando compatible con <b>${it.n}</b>.</p>`+card(it.mando,true,'Compatible');
-  else if(name=='Repuestos') h=`<p class="hint">Repuestos para <b>${it.n}</b>.</p>`+card(it.rep,false,'Compatible');
+  else if(name=='Mando') h=it.mando?`<p class="hint">Mando compatible con <b>${it.n}</b>. Tócalo para verlo en 3D.</p>`+card(it.mando,true,'Ver en 3D ↻').replace('<button class="it','<button data-m3d class="it'):`<p class="hint">El <b>${it.n}</b> se vende con su mando incluido.</p>`;
+  else if(name=='Repuestos') h=it.rep?`<p class="hint">Repuestos para <b>${it.n}</b>.</p>`+card(it.rep,false,'Compatible'):`<p class="hint">Consulta los repuestos del <b>${it.n}</b> en el catálogo.</p>`;
   else if(name=='Bombillas') h=`<p class="hint">Bombillas para <b>${it.n}</b>.</p>`+BULBS.map(p=>card(p)).join('');
   else if(name=='Pantallas') h=`<p class="hint">Pantallas de recambio o para personalizar.</p>`+SHADES.map(p=>card(p)).join('');
   $('#pb').innerHTML=h+`<p class="ej">Precios, stock y llegadas son datos de ejemplo.</p>`;
 }
 $('#tabs').onclick=e=>{if(e.target.dataset.t){tab=+e.target.dataset.t;render()}};
-$('#pb').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||tab||cur=='vent')return;const i=+b.dataset.i,k=cur;if(i==sel[k])return;
+$('#pb').onclick=e=>{if(e.target.closest('[data-m3d]')){open3d(C[cur].items[sel[cur]].mando.n);return}const b=e.target.closest('[data-i]');if(!b||tab)return;const i=+b.dataset.i,k=cur;if(i==sel[k])return;
   sel[k]=i;render();if(night>0)lit(k,gen);
-  for(const p of P[k]){p.el.querySelector('.off').src=`${R}${k}_${i}_doff${p.suf}.jpg?v=9`}
+  for(const p of P[k]){p.el.querySelector('.off').src=`${R}${k}_${i}_doff${p.suf}.jpg?v=10`}
   place(k);cam()};
 room.style.transition='none';cam();requestAnimationFrame(()=>room.style.transition='');
+
+// ---------- mando en 3D: modelo propio dibujado con WebGL, se arrastra para girarlo ----------
+const v3=$('#v3');let v3s=null;
+function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{antialias:true,alpha:true});if(!gl)return null;
+  // frontal del mando (teclado y logo) pintado en un lienzo y usado como textura
+  const T=document.createElement('canvas');T.width=512;T.height=1600;const x=T.getContext('2d'),tex=gl.createTexture();
+  const paint=logo=>{x.fillStyle='#74777b';x.fillRect(0,0,512,1600);
+    const rr=(a,b,w,h,r,f)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=f;x.fill()},ci=(a,b,r,f)=>{x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=f;x.fill()};
+    const tx=(s,a,b,z=26,f='#e9eaec')=>{x.fillStyle=f;x.font=`600 ${z}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,a,b)};
+    rr(126,62,260,196,[96,96,40,40],'#2b2d30');rr(140,78,74,60,22,'#1d1e21');rr(219,78,74,60,22,'#1d1e21');rr(298,78,74,60,22,'#1d1e21');rr(140,146,74,60,22,'#1d1e21');rr(298,146,74,60,22,'#1d1e21');
+    tx('ON',177,108,22);tx('OFF',335,108,22);tx('F',177,176);tx('R',335,176);
+    x.strokeStyle='#e0262d';x.lineWidth=5;x.lineCap='round';x.beginPath();x.arc(256,110,15,-1.0,4.15);x.stroke();x.beginPath();x.moveTo(256,90);x.lineTo(256,108);x.stroke();
+    ci(256,420,152,'#2b2d30');ci(256,420,60,'#17181a');x.strokeStyle='#6d7074';x.lineWidth=3;x.beginPath();x.arc(256,420,60,0,7);x.stroke();
+    [['3',-90],['4',-30],['5',30],['6',90],['1',150],['2',210]].forEach(([s,d])=>{const r=d*Math.PI/180;tx(s,256+106*Math.cos(r),420+106*Math.sin(r),30)});
+    for(let k=0;k<3;k++){x.save();x.translate(256,408);x.rotate(k*2.094);x.beginPath();x.ellipse(0,-13,7,13,.5,0,7);x.fillStyle='#e9eaec';x.fill();x.restore()}tx('OFF',256,446,17);
+    rr(146,600,220,252,[50,50,90,90],'#2b2d30');[[160,614,'High',''],[226,614,'1H',''],[292,614,'≋',''],[160,690,'Clear',''],[226,690,'2H',''],[292,690,'8H',''],[226,766,'4H','']].forEach(([a,b,s])=>{rr(a,b,60,66,18,'#1d1e21');tx(s,a+30,b+33,s.length>3?15:22)});
+    if(logo&&logo.naturalWidth){const w=210,h=w*logo.naturalHeight/logo.naturalWidth;x.globalCompositeOperation='multiply';x.drawImage(logo,256-w/2,1150-h/2,w,h);x.globalCompositeOperation='source-over'}
+    else{x.save();x.transform(1,0,-.2,1,0,0);tx('ALEMAR',256+230,1150,52,'#d71a21');x.restore()}
+    gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T);
+    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)};
+  paint();const lg=new Image();lg.onload=()=>paint(lg);lg.src='logo-alemar.png';
+  // cuerpo: perfil en lagrima, frontal casi plano y trasera abombada
+  const NP=96,NT=64,P=(p,th)=>{const a=.29*Math.sqrt(Math.max(0,Math.sin(Math.PI*Math.pow(p,.62)))),s=Math.sin(th);return [a*Math.cos(th),1-2*p,(s>0?.36:.85)*a*s-.06*Math.sin(Math.PI*p)]};
+  const V=[],I=[];for(let i=0;i<=NP;i++)for(let j=0;j<=NT;j++){const p=Math.min(.9995,Math.max(.0005,i/NP)),th=j/NT*2*Math.PI,q=P(p,th),a=P(p+.0004,th),b=P(p,th+.002);
+    const u=[a[0]-q[0],a[1]-q[1],a[2]-q[2]],w=[b[0]-q[0],b[1]-q[1],b[2]-q[2]];let n=[w[1]*u[2]-w[2]*u[1],w[2]*u[0]-w[0]*u[2],w[0]*u[1]-w[1]*u[0]];const l=Math.hypot(...n)||1;
+    V.push(...q,n[0]/l,n[1]/l,n[2]/l)}
+  for(let i=0;i<NP;i++)for(let j=0;j<NT;j++){const a=i*(NT+1)+j,b=a+NT+1;I.push(a,b,a+1,a+1,b,b+1)}
+  const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec3 p,n;uniform mat3 r;uniform vec3 k;varying vec3 vn,on,op;void main(){vec3 q=r*p;vn=r*n;on=n;op=p;float z=k.z-q.z;gl_Position=vec4(q.x*k.y/k.x,q.y*k.y,(z-k.z)/1.6*z,z);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec3 vn,on,op;void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 c=mix(vec3(.39,.40,.42),texture2D(t,vec2(op.x/.64+.5,(1.-op.y)*.5)).rgb,smoothstep(.02,.3,normalize(on).z));'+
+    'float d=max(dot(n,normalize(vec3(.45,.6,.7))),0.)*.75+max(dot(n,normalize(vec3(-.7,-.2,.5))),0.)*.25;float s=pow(max(dot(n,normalize(vec3(.3,.5,1.))),0.),40.)*.35;float f=pow(1.-max(n.z,0.),3.)*.18;gl_FragColor=vec4(c*(.32+d)+s+f,1.);}'));
+  gl.linkProgram(pr);gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
+  [['p',0],['n',12]].forEach(([n,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)});
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);gl.enable(gl.DEPTH_TEST);
+  const s={yaw:.55,pit:-.45,vy:0,vp:0,D:3.05,drag:0,idle:0,raf:0},ur=gl.getUniformLocation(pr,'r'),uk=gl.getUniformLocation(pr,'k');
+  s.frame=()=>{const d=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!=w||c.height!=h){c.width=w;c.height=h}
+    if(!s.drag){s.yaw+=s.vy;s.pit+=s.vp;s.vy*=.94;s.vp*=.94;if(++s.idle>90)s.yaw+=.006}s.pit=Math.max(-1.5,Math.min(1.5,s.pit));
+    const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pit),sp=Math.sin(s.pit);
+    gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix3fv(ur,false,[cy,sp*sy,-cp*sy, 0,cp,sp, sy,-sp*cy,cp*cy]);gl.uniform3f(uk,w/h,w<h?2.4*w/h+.9:2.6,s.D);
+    gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0);s.raf=requestAnimationFrame(s.frame)};
+  let lx=0,ly=0;c.onpointerdown=e=>{s.drag=1;s.idle=0;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!s.drag)return;s.vy=(e.clientX-lx)*.009;s.vp=(e.clientY-ly)*.009;s.yaw+=s.vy;s.pit+=s.vp;lx=e.clientX;ly=e.clientY};
+  c.onpointerup=c.onpointercancel=()=>{s.drag=0;s.idle=0};c.onwheel=e=>{e.preventDefault();s.D=Math.max(2.6,Math.min(6,s.D+e.deltaY*.002))};
+  return s}
+function open3d(n){v3.querySelector('b').textContent=n;v3.classList.add('on');v3s=v3s||v3init();if(v3s){cancelAnimationFrame(v3s.raf);v3s.idle=0;v3s.frame()}}
+function close3d(){v3.classList.remove('on');if(v3s)cancelAnimationFrame(v3s.raf)}
+$('#v3x').onclick=close3d;addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
 </script>
 </body>
 </html>
