@@ -248,10 +248,15 @@ setTimeout(ventLoad,1200);
 const WD=MAN.wind;
 if(WD)(()=>{const [x0,y0,x1,y1]=WD.bb,bw=x1-x0,bh=y1-y0,SC=1.5,wc=document.createElement('canvas');wc.id='wind';
   wc.width=Math.round(bw*SC);wc.height=Math.round(bh*SC);Object.assign(wc.style,{left:x0+'px',top:y0+'px',width:bw+'px',height:bh+'px'});
-  const gl=wc.getContext('webgl',{premultipliedAlpha:false});if(!gl)return;things.before(wc);
+  const gl=wc.getContext('webgl',{premultipliedAlpha:true,alpha:true});if(!gl)return;things.before(wc);
   const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform sampler2D t0,t1,t2,t3,t4,m;uniform float w1,w2,w3,w4,time;uniform vec2 px;
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;uniform sampler2D t0,t1,t2,t3,t4,m;uniform float w1,w2,w3,w4,time;uniform vec2 px;
    void main(){float k=texture2D(m,v).r,h=v.y;
     float g=.6+.4*sin(time*.23)*sin(time*.13+1.7);                 // rachas: el aire sube y baja
     float a=k*smoothstep(.03,.95,h)*g;                              // sujeto arriba (riel), libre abajo
@@ -259,7 +264,7 @@ if(WD)(()=>{const [x0,y0,x1,y1]=WD.bb,bw=x1-x0,bh=y1-y0,SC=1.5,wc=document.creat
     vec2 u=v+vec2(a*(6.*w+2.5*sin(h*15.-time*2.1+v.x*11.+1.)),a*1.3*sin(h*9.-time+2.))*px;
     vec4 c=texture2D(t0,u);c=mix(c,texture2D(t1,u),w1);c=mix(c,texture2D(t2,u),w2);c=mix(c,texture2D(t3,u),w3);c=mix(c,texture2D(t4,u),w4);
     c.rgb*=1.+.045*a*cos(h*7.-time*1.25+v.x*5.);                     // el pliegue que avanza cambia un poco la luz
-    gl_FragColor=vec4(c.rgb,smoothstep(0.,.2,k));}`));
+    float al=smoothstep(0.,.2,k);gl_FragColor=vec4(min(c.rgb,1.)*al,al);}`));
   gl.linkProgram(pr);gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
