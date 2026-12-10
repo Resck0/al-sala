@@ -132,7 +132,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
  #tut{display:block}
 }
 #v3{position:fixed;left:6vw;top:30vh;width:18vw;min-width:9rem;height:54vh;z-index:5;display:none;touch-action:none}
-#v3.on{display:block}#v3 canvas{width:100%;height:100%;display:block;cursor:grab;filter:drop-shadow(0 1rem 1.2rem #0007)}#v3 canvas:active{cursor:grabbing}
+#v3.on{display:block}#v3i{position:absolute;left:50%;bottom:-1.2rem;width:2.6rem;height:2.6rem;margin-left:-1.3rem;pointer-events:none;filter:drop-shadow(0 .1rem .3rem #000a);animation:v3b 1.3s ease-in-out infinite}#v3.used #v3i{display:none}@keyframes v3b{0%,100%{opacity:.25}50%{opacity:1}}#v3 canvas{width:100%;height:100%;display:block;cursor:grab;filter:drop-shadow(0 1rem 1.2rem #0007)}#v3 canvas:active{cursor:grabbing}
 #v3x{position:absolute;top:-.4rem;right:-.4rem;width:2rem;height:2rem;border-radius:50%;background:#fffffff0;color:#111;font-size:1.2rem;line-height:1;z-index:1;box-shadow:0 .2rem .8rem #0006}
 @media(max-width:760px){#v3{left:3vw;top:9vh;width:36vw;height:32vh}}
 </style>
@@ -162,7 +162,9 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 <nav class="dock" id="dock"></nav>
 
 <div id="tut"><p>Desliza el dedo por la barra<br>para moverte por la sala<small>Toca para empezar</small></p><div class="tr"></div><div class="dot"></div><div class="fg"><img src="mano.png" alt=""></div></div>
-<div id="v3"><canvas></canvas></div>
+<div id="v3"><canvas></canvas><svg id="v3i" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M41 17.5C44 19.4 45.5 21.6 45.5 24c0 6-9.6 10.5-21.5 10.5S2.500 30 2.500 24c0-2.400 1.500-4.600 4.500-6.500"/><path d="M36 13l5.300 4.300-2 6.400"/>
+<path d="M30.500 41C28.600 44 26.400 45.500 24 45.500c-6 0-10.500-9.600-10.500-21.500S18 2.500 24 2.500c2.400 0 4.600 1.500 6.500 4.500"/><path d="M35 36l-4.300 5.300-6.400-2"/></svg></div>
 <aside id="panel">
   <div class="ph">
     <button class="propanel" id="pro2">Acceso profesionales</button>
@@ -405,25 +407,31 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
   const mk=()=>{const c=document.createElement('canvas');c.width=512;c.height=1600;return c},T=mk(),HM=mk(),GM=mk(),x=T.getContext('2d'),hx=HM.getContext('2d'),gx=GM.getContext('2d');
   const TX=[0,1,2].map(()=>gl.createTexture()),up=(i,c)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,TX[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
     [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)};
-  // teclas de goma: [x,y,ancho,alto,radio]
-  const KEYS=[[140,78,74,60,22],[219,78,74,60,22],[298,78,74,60,22],[140,146,74,60,22],[298,146,74,60,22],[160,614,60,66,18],[226,614,60,66,18],[292,614,60,66,18],[160,690,60,66,18],[226,690,60,66,18],[292,690,60,66,18],[226,766,60,66,18]];
-  const paint=logo=>{x.fillStyle='#5d6064';x.fillRect(0,0,512,1600);
-    const rr=(g,a,b,w,h,r,f)=>{g.beginPath();g.roundRect(a,b,w,h,r);g.fillStyle=f;g.fill()},ci=(g,a,b,r,f)=>{g.beginPath();g.arc(a,b,r,0,7);g.fillStyle=f;g.fill()};
-    const tx=(s,a,b,z=28,f='#fff')=>{x.fillStyle=f;x.font=`700 ${z}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,a,b)};
-    // color: paneles de plastico oscuro y teclas de goma gris oscuro mate
-    rr(x,126,62,260,196,[96,96,40,40],'#222326');ci(x,256,420,158,'#222326');rr(x,146,600,220,252,[50,50,90,90],'#222326');
-    KEYS.forEach(([a,b,w,h,r])=>rr(x,a,b,w,h,r,'#3a3b3e'));ci(x,256,420,150,'#3a3b3e');ci(x,256,420,60,'#434447');
-    tx('ON',177,108,22);tx('OFF',335,108,22);tx('F',177,176);tx('R',335,176);
-    x.strokeStyle='#e0262d';x.lineWidth=5;x.lineCap='round';x.beginPath();x.arc(256,110,15,-1.0,4.15);x.stroke();x.beginPath();x.moveTo(256,90);x.lineTo(256,108);x.stroke();
-    [['3',-90],['4',-30],['5',30],['6',90],['1',150],['2',210]].forEach(([s,d])=>{const r=d*Math.PI/180;tx(s,256+106*Math.cos(r),420+106*Math.sin(r),30)});
-    for(let k=0;k<3;k++){x.save();x.translate(256,408);x.rotate(k*2.094);x.beginPath();x.ellipse(0,-13,7,13,.5,0,7);x.fillStyle='#fff';x.fill();x.restore()}tx('OFF',256,446,17);
-    [[160,614,'High'],[226,614,'1H'],[292,614,'≋'],[160,690,'Clear'],[226,690,'2H'],[292,690,'8H'],[226,766,'4H']].forEach(([a,b,s])=>tx(s,a+30,b+33,s.length>3?15:22));
-    // relieve (teclas que sobresalen) y brillo (blanco = plastico satinado, transparente = goma o pintura mate)
-    hx.filter='none';hx.fillStyle='#000';hx.fillRect(0,0,512,1600);hx.filter='blur(5px)';ci(hx,256,420,150,'#8a8a8a');KEYS.forEach(([a,b,w,h,r])=>rr(hx,a,b,w,h,r,'#fff'));ci(hx,256,420,60,'#fff');
-    gx.globalCompositeOperation='source-over';gx.fillStyle='#fff';gx.fillRect(0,0,512,1600);gx.globalCompositeOperation='destination-out';KEYS.forEach(([a,b,w,h,r])=>rr(gx,a,b,w,h,r,'#000'));ci(gx,256,420,150,'#000');
-    if(logo&&logo.naturalWidth){const w=230,h=Math.round(w*logo.naturalHeight/logo.naturalWidth),L=document.createElement('canvas');L.width=w;L.height=h;const lx=L.getContext('2d');lx.drawImage(logo,0,0,w,h);
+  // mando como el original: cuerpo antracita brillante, aro gris y tres zonas de goma negra con las teclas marcadas por surcos
+  const cx=256,cy=420,out=(g,r)=>{g.beginPath();g.rect(0,0,512,1600);g.arc(cx,cy,r,0,7);g.clip('evenodd')};
+  const topP=g=>{g.beginPath();g.moveTo(cx-195,335);g.bezierCurveTo(cx-195,230,cx-185,150,cx-120,105);g.quadraticCurveTo(cx-60,84,cx-26,88);g.lineTo(cx,100);g.lineTo(cx+26,88);g.quadraticCurveTo(cx+60,84,cx+120,105);g.bezierCurveTo(cx+185,150,cx+195,230,cx+195,335);g.closePath()};
+  const botP=g=>{g.beginPath();g.moveTo(cx-165,540);g.lineTo(cx-165,690);g.bezierCurveTo(cx-165,770,cx-72,790,cx-72,862);g.quadraticCurveTo(cx-72,925,cx,925);g.quadraticCurveTo(cx+72,925,cx+72,862);g.bezierCurveTo(cx+72,790,cx+165,770,cx+165,690);g.lineTo(cx+165,540);g.closePath()};
+  const pads=(g,f)=>{g.fillStyle=f;g.save();out(g,198);topP(g);g.fill();g.restore();g.save();out(g,204);botP(g);g.fill();g.restore();g.beginPath();g.arc(cx,cy,172,0,7);g.fill()};
+  const grooves=(g,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';const L=(a,b,c2,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c2,d);g.stroke()},O=(a,b,r)=>{g.beginPath();g.arc(a,b,r,0,7);g.stroke()};
+    g.save();out(g,198);topP(g);g.clip();for(const s of[-1,1]){L(cx+s*200,188,cx+s*52,188);L(cx+s*54,188,cx+s*54,300)}O(cx,168,52);g.restore();
+    O(cx,cy,62);for(let k=0;k<6;k++){const r=(k*60-60)*Math.PI/180;L(cx+64*Math.cos(r),cy+64*Math.sin(r),cx+170*Math.cos(r),cy+170*Math.sin(r))}
+    g.save();out(g,204);botP(g);g.clip();for(const s of[-1,1])L(cx+s*56,520,cx+s*56,795);L(cx-56,603,cx+56,603);L(cx-170,694,cx+170,694);L(cx-56,787,cx+56,787);g.restore()};
+  const paint=logo=>{x.fillStyle='#3a3c40';x.fillRect(0,0,512,1600);
+    const tx=(s,a,b,z=28,f='#fff')=>{x.fillStyle=f;x.font=`600 ${z}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,a,b)};
+    x.beginPath();x.arc(cx,cy,189,0,7);x.fillStyle='#7c7e82';x.fill();pads(x,'#19191b');grooves(x,'#09090a',3);
+    const bulb=(a,b)=>{x.strokeStyle='#fff';x.lineWidth=2.4;x.beginPath();x.arc(a,b,6.5,0,7);x.stroke();for(const d of[-2.3,-1.57,-.84]){x.beginPath();x.moveTo(a+10*Math.cos(d),b+10*Math.sin(d));x.lineTo(a+14*Math.cos(d),b+14*Math.sin(d));x.stroke()}x.beginPath();x.moveTo(a-3,b+10);x.lineTo(a+3,b+10);x.stroke()};
+    tx('ON',cx-118,146,22);bulb(cx-86,144);bulb(cx+88,144);tx('OFF',cx+122,146,22);tx('F',cx-132,222,30);tx('R',cx+132,222,30);
+    x.strokeStyle='#e0262d';x.lineWidth=5.5;x.lineCap='round';x.beginPath();x.arc(cx,170,19,-1.0,4.15);x.stroke();x.beginPath();x.moveTo(cx,146);x.lineTo(cx,168);x.stroke();
+    [['3',-90],['4',-30],['5',30],['6',90],['1',150],['2',210]].forEach(([s,d])=>{const r=d*Math.PI/180;tx(s,cx+118*Math.cos(r),cy+118*Math.sin(r),34)});
+    for(let k=0;k<4;k++){x.save();x.translate(cx,396);x.rotate(k*1.5708);x.beginPath();x.ellipse(5,-12,7,12,.55,0,7);x.fillStyle='#fff';x.fill();x.restore()}
+    x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.moveTo(cx-38,428);x.lineTo(cx+38,428);x.stroke();tx('OFF',cx,447,20);
+    tx('Righ',cx-110,638,18);tx('Code',cx-110,660,18);tx('1H',cx,652,26);tx('≋',cx+110,648,34);tx('Clear',cx-110,730,18);tx('Code',cx-110,752,18);tx('2H',cx,742,26);tx('8H',cx+110,742,26);tx('4H',cx,836,26);
+    // relieve: la goma sobresale del cuerpo y los surcos separan las teclas; brillo: solo el plastico (goma y logo, mates)
+    hx.filter='none';hx.fillStyle='#000';hx.fillRect(0,0,512,1600);hx.filter='blur(3px)';pads(hx,'#fff');grooves(hx,'#000',7);
+    gx.globalCompositeOperation='source-over';gx.fillStyle='#fff';gx.fillRect(0,0,512,1600);gx.globalCompositeOperation='destination-out';pads(gx,'#000');
+    if(logo&&logo.naturalWidth){const w=224,h=Math.round(w*logo.naturalHeight/logo.naturalWidth),L=document.createElement('canvas');L.width=w;L.height=h;const lx=L.getContext('2d');lx.drawImage(logo,0,0,w,h);
       const d=lx.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const a=Math.max(0,Math.min(1,(p[i]-Math.min(p[i+1],p[i+2]))/110))*p[i+3]/255;p[i]=238;p[i+1]=30;p[i+2]=38;p[i+3]=a*255}lx.putImageData(d,0,0);
-      x.drawImage(L,256-w/2,1150-h/2);gx.drawImage(L,256-w/2,1150-h/2)}
+      x.drawImage(L,cx-w/2,1125-h/2);gx.drawImage(L,cx-w/2,1125-h/2)}
     up(0,T);up(1,HM);up(2,GM)};
   paint();const lg=new Image();lg.onload=()=>paint(lg);lg.src='logo-alemar.png';
   // cuerpo: perfil en lagrima, frontal casi plano y trasera abombada
@@ -437,27 +445,27 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
   gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t,hm,gm;uniform mat3 r;varying vec3 on,op;void main(){vec2 uv=vec2(op.x/.64+.5,(1.-op.y)*.5);vec3 o=normalize(on);float m=smoothstep(.02,.3,o.z);'+
     // relieve de las teclas: la normal se inclina segun la pendiente del mapa de alturas
     'float h0=texture2D(hm,uv).r,hx=texture2D(hm,uv+vec2(.006,0.)).r-texture2D(hm,uv-vec2(.006,0.)).r,hy=texture2D(hm,uv+vec2(0.,.0019)).r-texture2D(hm,uv-vec2(0.,.0019)).r;o=normalize(o+m*vec3(-hx,hy,0.)*1.5);'+
-    'vec3 n=normalize(r*o);if(!gl_FrontFacing)n=-n;vec4 g4=texture2D(gm,uv);float gl=mix(1.,g4.r*g4.a,m);vec3 c=mix(vec3(.365,.376,.392),texture2D(t,uv).rgb,m);'+
+    'vec3 n=normalize(r*o);if(!gl_FrontFacing)n=-n;vec4 g4=texture2D(gm,uv);float gl=mix(1.,g4.r*g4.a,m);vec3 c=mix(vec3(.227,.235,.251),texture2D(t,uv).rgb,m);'+
     'float d=max(dot(n,normalize(vec3(.45,.6,.7))),0.)*.7+max(dot(n,normalize(vec3(-.7,-.2,.5))),0.)*.22;vec3 rf=reflect(vec3(0.,0.,-1.),n);'+
     // plastico satinado con brillo; la goma de las teclas y el logo pintado quedan mates
-    'float s=pow(max(dot(n,normalize(vec3(.3,.55,1.))),0.),90.)*.75+pow(max(dot(n,normalize(vec3(-.5,.2,1.))),0.),28.)*.14;float e=smoothstep(.5,.66,rf.y)*smoothstep(.95,.78,rf.y)*.13;float f=pow(1.-max(n.z,0.),4.)*.22;'+
-    'gl_FragColor=vec4(c*(.36+d*.85)+(s+e)*gl+f*(.25+.75*gl)+(1.-gl)*pow(max(n.z,0.),2.)*.03,1.);}'));
+    'float s=pow(max(dot(n,normalize(vec3(.3,.55,1.))),0.),160.)*.5+pow(max(dot(n,normalize(vec3(-.5,.2,1.))),0.),40.)*.05;float e=smoothstep(.5,.66,rf.y)*smoothstep(.95,.78,rf.y)*.07;float f=pow(1.-max(n.z,0.),4.)*.22;'+
+    'gl_FragColor=vec4(c*(.26+d*.68)+(s+e)*gl+f*(.25+.75*gl)+(1.-gl)*pow(max(n.z,0.),2.)*.03,1.);}'));
   gl.linkProgram(pr);gl.useProgram(pr);['t','hm','gm'].forEach((u,i)=>gl.uniform1i(gl.getUniformLocation(pr,u),i));if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error('v3',gl.getProgramInfoLog(pr));
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
   [['p',0],['n',12]].forEach(([n,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)});
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);gl.enable(gl.DEPTH_TEST);
   const s={yaw:.55,pit:-.45,vy:0,vp:0,D:3.05,drag:0,idle:0,raf:0},ur=gl.getUniformLocation(pr,'r'),uk=gl.getUniformLocation(pr,'k');
   s.frame=()=>{if(!(cur=='vent'&&tab==1))return close3d();const d=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!=w||c.height!=h){c.width=w;c.height=h}
-    if(!s.drag){s.yaw+=s.vy;s.pit+=s.vp;s.vy*=.94;s.vp*=.94;if(++s.idle>90)s.yaw+=.006}s.pit=Math.max(-1.5,Math.min(1.5,s.pit));
+    if(!s.drag){s.yaw+=s.vy;s.pit+=s.vp;s.vy*=.94;s.vp*=.94}s.pit=Math.max(-1.5,Math.min(1.5,s.pit));
     const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pit),sp=Math.sin(s.pit);
     gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(ur,false,[cy,sp*sy,-cp*sy, 0,cp,sp, sy,-sp*cy,cp*cy]);gl.uniform3f(uk,w/h,Math.min(2.75,7.6*w/h),s.D);
     gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0);s.raf=requestAnimationFrame(s.frame)};
-  let lx=0,ly=0;c.onpointerdown=e=>{s.drag=1;s.idle=0;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)};
+  let lx=0,ly=0;c.onpointerdown=e=>{v3.classList.add('used');s.drag=1;s.idle=0;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)};
   c.onpointermove=e=>{if(!s.drag)return;s.vy=(e.clientX-lx)*.009;s.vp=(e.clientY-ly)*.009;s.yaw+=s.vy;s.pit+=s.vp;lx=e.clientX;ly=e.clientY};
   c.onpointerup=c.onpointercancel=()=>{s.drag=0;s.idle=0};c.onwheel=e=>{e.preventDefault();s.D=Math.max(2.6,Math.min(6,s.D+e.deltaY*.002))};
   return s}
-function open3d(n){v3.classList.add('on');v3s=v3s||v3init();if(v3s){cancelAnimationFrame(v3s.raf);v3s.idle=0;v3s.frame()}}
+function open3d(n){v3.classList.remove('used');v3.classList.add('on');v3s=v3s||v3init();if(v3s){cancelAnimationFrame(v3s.raf);v3s.idle=0;v3s.frame()}}
 function close3d(){v3.classList.remove('on');if(v3s)cancelAnimationFrame(v3s.raf)}
 addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
 </script>
