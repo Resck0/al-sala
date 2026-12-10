@@ -428,8 +428,8 @@ const mag=$('#mag'),book=mag.querySelector('.book'),sheets=[...mag.querySelector
 function magSet(){sheets.forEach((s,i)=>{s.classList.toggle('f',i<magP);s.style.zIndex=i<magP?i+1:sheets.length-i});
   book.style.setProperty('--bx',magP==0?'-25%':magP==sheets.length?'25%':'0%')}
 $('#rah').append(sheets[0].querySelector('.pg.b').cloneNode(true),sheets[1].querySelector('.pg.fr').cloneNode(true));
-const RAN=36,RAF=[],rac=$('#rac'),rax2=rac.getContext('2d');let raMode=0,raI=0;
-function raLoad(){if(!raLoad.p)raLoad.p=Promise.all([...Array(RAN)].map((_,i)=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>r();im.src=R+'ra/'+String(i).padStart(2,'0')+'.jpg?v=15';RAF[i]=im})));return raLoad.p}
+const RAN=72,RAF=[],rac=$('#rac'),rax2=rac.getContext('2d');let raMode=0,raI=0;
+function raLoad(){if(!raLoad.p)raLoad.p=Promise.all([...Array(RAN)].map((_,i)=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>r();im.src=R+'ra/'+String(i).padStart(2,'0')+'.jpg?v=16';RAF[i]=im})));return raLoad.p}
 function raDraw(i){raI=i;if(RAF[i]&&RAF[i].naturalWidth)rax2.drawImage(RAF[i],0,0,W,H)}
 function raPlay(to,ms,g){const from=raI;return new Promise(res=>{const t0=performance.now();(function st(now){if(g!=magG)return res();const u=Math.min(1,(now-t0)/ms);raDraw(Math.round(from+(to-from)*u));u<1?requestAnimationFrame(st):res()})(t0)})}
 function raFits(){const s0=Math.max(innerWidth/W,innerHeight/H);return innerWidth/s0>=1330&&innerHeight/s0>=900}
