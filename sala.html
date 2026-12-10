@@ -141,7 +141,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 <body>
 <div id="stage">
   <div id="room"><div id="mir">
-    <img class="bg" src="render/base.jpg?v=11" alt="Salón">
+    <img class="bg" src="render/base.jpg?v=12" alt="Salón">
     <div id="day"></div>
     <div id="sky"></div>
     <div id="full"><div class="slot"><img alt=""></div><div class="slot"><img alt=""></div></div>
@@ -200,7 +200,7 @@ const C={
 const ORDER=['vent','techo','apli','pie','sobr'];
 const $=s=>document.querySelector(s), things=$('#things'), room=$('#room');
 let cur=null, tab=0; const sel={}, P={};
-const MAN=await (await fetch(R+'manifest.json?v=11')).json();
+const MAN=await (await fetch(R+'manifest.json?v=12')).json();
 const pad=n=>String(n).padStart(2,'0');
 
 // ---------- de dia: recortes renderizados del modelo elegido (apagado) + encendido que late ----------
@@ -208,13 +208,13 @@ const day=$('#day');
 function patch(k,box,suf){
   const el=document.createElement('div');el.className='patch';
   Object.assign(el.style,{left:box[0]*W+'px',top:box[1]*H+'px',width:(box[2]-box[0])*W+'px',height:(box[3]-box[1])*H+'px'});
-  el.innerHTML=`<img class="off" src="${R}${k}_0_doff${suf}.jpg?v=11" alt="">`;
+  el.innerHTML=`<img class="off" src="${R}${k}_0_doff${suf}.jpg?v=12" alt="">`;
   day.append(el);return {el,suf};
 }
 // silueta real de cada modelo: de ahi salen el destello, la zona de clic y el encuadre
-const MK=await (await fetch(R+'masks.json?v=11')).json(), EL={};
+const MK=await (await fetch(R+'masks.json?v=12')).json(), EL={};
 function place(k){const m=MAN[k],e=EL[k],d=MK[k+'_'+sel[k]],[x0,y0,x1,y1]=d.bb;
-  const bx=m.box[0]*W,by=m.box[1]*H,bw=(m.box[2]-m.box[0])*W,bh=(m.box[3]-m.box[1])*H,u=`url(${R}mask_${k}_${sel[k]}.png?v=11)`;
+  const bx=m.box[0]*W,by=m.box[1]*H,bw=(m.box[2]-m.box[0])*W,bh=(m.box[3]-m.box[1])*H,u=`url(${R}mask_${k}_${sel[k]}.png?v=12)`;
   e.sh.forEach(s=>s.remove());
   // un destello por pieza (p. ej. los dos apliques), todos a la vez
   e.sh=d.parts.map(([a,b,c,f])=>{const s=document.createElement('div');s.className='sheen';s.style.setProperty('--d',(x0/W*2.4).toFixed(2)+'s');
@@ -237,7 +237,7 @@ ORDER.forEach(k=>{const m=MAN[k],c=C[k]; sel[k]=0;
 // ---------- anochecer: timelapse renderizado (sol que cae hasta la noche) ----------
 const sky=$('#sky'),SKY=[],TLMS=2600;   // duracion del timelapse, igual al anochecer que al amanecer
 
-for(let i=1;i<=MAN.K;i++){const im=new Image();im.alt='';im.src=R+(i<MAN.K?'tl_'+i:'night')+'.jpg?v=11';sky.append(im);SKY.push(im)}
+for(let i=1;i<=MAN.K;i++){const im=new Image();im.alt='';im.src=R+(i<MAN.K?'tl_'+i:'night')+'.jpg?v=12';sky.append(im);SKY.push(im)}
 let gen=0,night=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // posicion continua (0 = dia, K = noche) calculada por tiempo real: cada fotograma se funde con el siguiente
 let skyIv=0;
@@ -251,7 +251,7 @@ async function toDay(g){if(await skyTo(0,g))document.body.classList.remove('dusk
 // ---------- de noche: sala completa iluminada solo por la luz elegida ----------
 const FULL=[...document.querySelectorAll('#full .slot')];let fi=0;
 const load=src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=src});
-async function lit(k,g){const src=`${R}full_${k}_${sel[k]}.jpg?v=11`;await load(src);if(g!=gen)return;
+async function lit(k,g){const src=`${R}full_${k}_${sel[k]}.jpg?v=12`;await load(src);if(g!=gen)return;
   const a=FULL[fi^=1],b=FULL[fi^1];a.querySelector('img').src=src;a.style.zIndex=2;b.style.zIndex=1;
   // el ventilador animado va dentro de la misma capa: se funde con ella y empieza a abrirse en el momento del clic
   if(k=='vent'){a.append(fanp);ventPlay()}else{if(fanp.parentNode==a)fanp.remove();setTimeout(()=>{if(cur!='vent')ventStop()},1700)}
@@ -266,7 +266,7 @@ const VS=[{o:MAN.vent.open,l:MAN.vent.loop,fb:MAN.vent.fbox||MAN.vent.box,p:'ven
 VS.forEach(v=>{v.F=[];for(let i=0;i<v.o;i++)v.F.push(`${v.p}_a_${pad(i)}`);for(let j=1;j<v.l;j++)v.F.push(`${v.p}_l_${pad(j)}`)});
 const cv=fanp.querySelector('canvas'),cx=cv.getContext('2d');let raf=0;
 // se precargan y decodifican todos los fotogramas para que el giro vaya fluido (30 fps, por tiempo real)
-function ventLoad(v){if(!v.ready){v.I=v.F.map(n=>{const i=new Image();i.src=R+n+'.jpg?v=11';return i});v.ready=Promise.all(v.I.map(i=>i.decode().catch(()=>{})))}return v.ready}
+function ventLoad(v){if(!v.ready){v.I=v.F.map(n=>{const i=new Image();i.src=R+n+'.jpg?v=12';return i});v.ready=Promise.all(v.I.map(i=>i.decode().catch(()=>{})))}return v.ready}
 const draw=(v,i)=>{const im=v.I&&v.I[i];if(im&&im.naturalWidth){if(cv.width!=im.naturalWidth||cv.height!=im.naturalHeight){cv.width=im.naturalWidth;cv.height=im.naturalHeight}cx.drawImage(im,0,0);return 1}};
 async function ventPlay(){const g=gen,v=VS[sel.vent]||VS[0],fb=v.fb;clearInterval(raf);
   Object.assign(fanp.style,{left:fb[0]*W+'px',top:fb[1]*H+'px',width:(fb[2]-fb[0])*W+'px',height:(fb[3]-fb[1])*H+'px'});
@@ -310,7 +310,7 @@ varying vec2 v;uniform sampler2D t0,t1,t2,t3,t4,m;uniform float w1,w2,w3,w4,time
     if(!e){const f=im.naturalWidth/W;t2.drawImage(im,x0*f,y0*f,bw*f,bh*f,0,0,tc.width,tc.height);e={x:mk(tc)};TEX.set(key,e);
       if(TEX.size>16){let o=null;for(const [q,z] of TEX)if(!o||z.t<o[1].t)o=[q,z];gl.deleteTexture(o[1].x);TEX.delete(o[0])}}
     e.t=now;return e.x};
-  const mi=new Image();let mt=null;mi.onload=()=>{mt=mk(mi)};mi.src=R+'curtain.png?v=11';
+  const mi=new Image();let mt=null;mi.onload=()=>{mt=mk(mi)};mi.src=R+'curtain.png?v=12';
   const bg=$('#room .bg');
   const frame=now=>{requestAnimationFrame(frame);if(!mt)return;
     const L=[[bg,1]],f=Math.floor(night);if(f>=1)L.push([SKY[f-1],1]);if(f<SKY.length&&night-f>.002)L.push([SKY[f],night-f]);
@@ -343,7 +343,7 @@ function cam(){
 }
 async function open(k){const g=++gen;cur=k;tab=0;document.body.classList.add('zoomed');render();cam();
   // la luz se va encendiendo mientras anochece: nunca queda la sala a oscuras
-  if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=11`);toNight(g);await wait(200)}
+  if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=12`);toNight(g);await wait(200)}
   if(g==gen)lit(k,g)}
 function close(){const g=++gen;cur=null;document.body.classList.remove('zoomed');render();cam();dark();toDay(g)}   // se apaga la luz y amanece a la vista
 // ---------- recorrer la sala deslizando (cuando no cabe entera) ----------
@@ -395,7 +395,7 @@ function render(){
 $('#tabs').onclick=e=>{if(e.target.dataset.t){tab=+e.target.dataset.t;render()}};
 $('#pb').onclick=e=>{if(e.target.closest('[data-m3d]')){if(v3.classList.contains('on'))return close3d();open3d(C[cur].items[sel[cur]].mando.n);return}const b=e.target.closest('[data-i]');if(!b||tab)return;const i=+b.dataset.i,k=cur;if(i==sel[k])return;
   sel[k]=i;render();if(night>0)lit(k,gen);
-  for(const p of P[k]){p.el.querySelector('.off').src=`${R}${k}_${i}_doff${p.suf}.jpg?v=11`}
+  for(const p of P[k]){p.el.querySelector('.off').src=`${R}${k}_${i}_doff${p.suf}.jpg?v=12`}
   place(k);cam()};
 room.style.transition='none';cam();requestAnimationFrame(()=>room.style.transition='');
 
