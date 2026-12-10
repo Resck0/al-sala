@@ -449,7 +449,7 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
     'float d=max(dot(n,normalize(vec3(.45,.6,.7))),0.)*.7+max(dot(n,normalize(vec3(-.7,-.2,.5))),0.)*.22;vec3 rf=reflect(vec3(0.,0.,-1.),n);'+
     // plastico satinado con brillo; la goma de las teclas y el logo pintado quedan mates
     'float s=pow(max(dot(n,normalize(vec3(.3,.55,1.))),0.),160.)*.5+pow(max(dot(n,normalize(vec3(-.5,.2,1.))),0.),40.)*.05;float e=smoothstep(.5,.66,rf.y)*smoothstep(.95,.78,rf.y)*.07;float f=pow(1.-max(n.z,0.),4.)*.22;'+
-    'gl_FragColor=vec4(c*(.26+d*.68)+(s+e)*gl+f*(.25+.75*gl)+(1.-gl)*pow(max(n.z,0.),2.)*.03,1.);}'));
+    'gl_FragColor=vec4(c*(.26+d*.68)*(1.+.55*step(.35,c.r-c.g))+(s+e)*gl+f*(.25+.75*gl)+(1.-gl)*pow(max(n.z,0.),2.)*.03,1.);}'));
   gl.linkProgram(pr);gl.useProgram(pr);['t','hm','gm'].forEach((u,i)=>gl.uniform1i(gl.getUniformLocation(pr,u),i));if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error('v3',gl.getProgramInfoLog(pr));
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
   [['p',0],['n',12]].forEach(([n,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)});
