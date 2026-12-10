@@ -133,7 +133,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
  #tut{display:block}
 }
 #v3{position:fixed;left:0;top:11vh;width:30vw;min-width:12rem;height:76vh;z-index:5;display:none;touch-action:none}
-#v3.on{display:block}#v3i{position:absolute;left:50%;bottom:7vh;width:2.6rem;height:2.6rem;margin-left:-1.3rem;pointer-events:none;filter:drop-shadow(0 .1rem .3rem #000a);animation:v3b 3.2s linear infinite}#v3.used #v3i{display:none}@keyframes v3b{from{transform:perspective(9rem) rotateY(0)}to{transform:perspective(9rem) rotateY(360deg)}}#v3 canvas{width:100%;height:100%;display:block;cursor:grab;filter:drop-shadow(0 1rem 1.2rem #0007)}#v3 canvas:active{cursor:grabbing}
+#v3.on{display:block}#v3i{position:absolute;left:50%;bottom:6vh;width:3.2rem;height:3.2rem;margin-left:-1.6rem;pointer-events:none;filter:drop-shadow(0 .1rem .3rem #000a);}#v3.used #v3i{display:none}#v3>canvas:first-child{width:100%;height:100%;display:block;cursor:grab;filter:drop-shadow(0 1rem 1.2rem #0007)}#v3>canvas:first-child:active{cursor:grabbing}
 #v3x{position:absolute;top:-.4rem;right:-.4rem;width:2rem;height:2rem;border-radius:50%;background:#fffffff0;color:#111;font-size:1.2rem;line-height:1;z-index:1;box-shadow:0 .2rem .8rem #0006}
 @media(max-width:760px){#v3{left:0;top:6vh;width:52vw;height:44vh}#v3i{bottom:3vh}}
 </style>
@@ -163,9 +163,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 <nav class="dock" id="dock"></nav>
 
 <div id="tut"><p>Desliza el dedo por la barra<br>para moverte por la sala<small>Toca para empezar</small></p><div class="tr"></div><div class="dot"></div><div class="fg"><img src="mano.png" alt=""></div></div>
-<div id="v3"><canvas></canvas><svg id="v3i" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M41 17.5C44 19.4 45.5 21.6 45.5 24c0 6-9.6 10.5-21.5 10.5S2.500 30 2.500 24c0-2.400 1.500-4.600 4.500-6.500"/><path d="M36 13l5.300 4.300-2 6.400"/>
-<path d="M30.500 41C28.600 44 26.400 45.500 24 45.500c-6 0-10.500-9.600-10.500-21.500S18 2.500 24 2.500c2.400 0 4.600 1.500 6.500 4.500"/><path d="M35 36l-4.300 5.300-6.400-2"/></svg></div>
+<div id="v3"><canvas></canvas><canvas id="v3i" width="128" height="128" aria-hidden="true"></canvas></div>
 <aside id="panel">
   <div class="ph">
     <button class="propanel" id="pro2">Acceso profesionales</button>
@@ -466,7 +464,19 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
   c.onpointermove=e=>{if(!s.drag)return;s.vy=(e.clientX-lx)*.009;s.vp=(e.clientY-ly)*.009;s.yaw+=s.vy;s.pit+=s.vp;lx=e.clientX;ly=e.clientY};
   c.onpointerup=c.onpointercancel=()=>{s.drag=0;s.idle=0};c.onwheel=e=>{e.preventDefault();s.D=Math.max(2.6,Math.min(6,s.D+e.deltaY*.002))};
   return s}
-function open3d(n){v3.classList.remove('used');v3.classList.add('on');v3s=v3s||v3init();if(v3s){cancelAnimationFrame(v3s.raf);v3s.idle=0;v3s.frame()}}
+function open3d(n){v3.classList.remove('used');v3.classList.add('on');orb();v3s=v3s||v3init();if(v3s){cancelAnimationFrame(v3s.raf);v3s.idle=0;v3s.frame()}}
+// simbolo de giro 3D: esfera de flechas que rota como un planeta (eje inclinado)
+function orb(){const c=$('#v3i'),g=c.getContext('2d'),R=50,t0=performance.now(),ti=.41,cz=Math.cos(ti),sz=Math.sin(ti),cxx=Math.cos(.35),sxx=Math.sin(.35);
+  const rings=[[[1,0,0],[0,0,1],[0,1,0]],[[1,0,0],[0,1,0],[0,0,1]],[[0,0,1],[0,1,0],[1,0,0]]];
+  const step=()=>{if(!v3.classList.contains('on')||v3.classList.contains('used'))return;requestAnimationFrame(step);
+    const a=(performance.now()-t0)/1000*1.5,ca=Math.cos(a),sa=Math.sin(a);
+    const P=p=>{let x=p[0]*ca+p[2]*sa,y=p[1],z=-p[0]*sa+p[2]*ca;[x,y]=[x*cz-y*sz,x*sz+y*cz];[y,z]=[y*cxx-z*sxx,y*sxx+z*cxx];return[64+x*R,64-y*R,z]};
+    const seg=(p,q)=>{const A=P(p),B=P(q),z=(A[2]+B[2])/2;g.globalAlpha=.22+.78*Math.max(0,Math.min(1,z*.9+.55));g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()};
+    g.clearRect(0,0,128,128);g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';g.shadowColor='#000a';g.shadowBlur=5;
+    for(const[u,v,n]of rings){const pt=th=>[0,1,2].map(i=>u[i]*Math.cos(th)+v[i]*Math.sin(th));
+      for(const o of[0,Math.PI]){const e=o+2.45;for(let k=0;k<14;k++)seg(pt(o+k*2.45/14),pt(o+(k+1)*2.45/14));
+        const E=pt(e),B=pt(e-.42);for(const s of[-1,1]){const q=[0,1,2].map(i=>B[i]+s*n[i]*.3),l=Math.hypot(...q);seg(E,q.map(v=>v/l))}}}
+    g.globalAlpha=1};step()}
 function close3d(){v3.classList.remove('on');if(v3s)cancelAnimationFrame(v3s.raf)}
 addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
 </script>
