@@ -131,10 +131,10 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
  .intro{right:.75rem;bottom:5rem;padding:.6rem .9rem;border-radius:.9rem}.lema{width:15.17rem}
  #tut{display:block}
 }
-#v3{position:fixed;left:6vw;top:30vh;width:18vw;min-width:9rem;height:54vh;z-index:5;display:none;touch-action:none}
-#v3.on{display:block}#v3i{position:absolute;left:50%;bottom:-1.2rem;width:2.6rem;height:2.6rem;margin-left:-1.3rem;pointer-events:none;filter:drop-shadow(0 .1rem .3rem #000a);animation:v3b 1.3s ease-in-out infinite}#v3.used #v3i{display:none}@keyframes v3b{0%,100%{opacity:.25}50%{opacity:1}}#v3 canvas{width:100%;height:100%;display:block;cursor:grab;filter:drop-shadow(0 1rem 1.2rem #0007)}#v3 canvas:active{cursor:grabbing}
+#v3{position:fixed;left:0;top:11vh;width:30vw;min-width:12rem;height:76vh;z-index:5;display:none;touch-action:none}
+#v3.on{display:block}#v3i{position:absolute;left:50%;bottom:7vh;width:2.6rem;height:2.6rem;margin-left:-1.3rem;pointer-events:none;filter:drop-shadow(0 .1rem .3rem #000a);animation:v3b 1.3s ease-in-out infinite}#v3.used #v3i{display:none}@keyframes v3b{0%,100%{opacity:.25}50%{opacity:1}}#v3 canvas{width:100%;height:100%;display:block;cursor:grab;filter:drop-shadow(0 1rem 1.2rem #0007)}#v3 canvas:active{cursor:grabbing}
 #v3x{position:absolute;top:-.4rem;right:-.4rem;width:2rem;height:2rem;border-radius:50%;background:#fffffff0;color:#111;font-size:1.2rem;line-height:1;z-index:1;box-shadow:0 .2rem .8rem #0006}
-@media(max-width:760px){#v3{left:3vw;top:9vh;width:36vw;height:32vh}}
+@media(max-width:760px){#v3{left:0;top:6vh;width:52vw;height:44vh}#v3i{bottom:3vh}}
 </style>
 </head>
 <body>
@@ -449,7 +449,7 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
     'float d=max(dot(n,normalize(vec3(.45,.6,.7))),0.)*.7+max(dot(n,normalize(vec3(-.7,-.2,.5))),0.)*.22;vec3 rf=reflect(vec3(0.,0.,-1.),n);'+
     // plastico satinado con brillo; la goma de las teclas y el logo pintado quedan mates
     'float s=pow(max(dot(n,normalize(vec3(.3,.55,1.))),0.),160.)*.5+pow(max(dot(n,normalize(vec3(-.5,.2,1.))),0.),40.)*.05;float e=smoothstep(.5,.66,rf.y)*smoothstep(.95,.78,rf.y)*.07;float f=pow(1.-max(n.z,0.),4.)*.22;'+
-    'gl_FragColor=vec4(c*(.26+d*.68)*(1.+.55*step(.35,c.r-c.g))+(s+e)*gl+f*(.25+.75*gl)+(1.-gl)*pow(max(n.z,0.),2.)*.03,1.);}'));
+    'float fr=pow(max(n.z,0.),1.5);gl_FragColor=vec4(c*(.26+d*.68+fr*.75)*(1.+.3*step(.35,c.r-c.g))+pow(fr,60.)*.16*gl+(s+e)*gl+f*(.25+.75*gl)+(1.-gl)*pow(max(n.z,0.),2.)*.03,1.);}'));
   gl.linkProgram(pr);gl.useProgram(pr);['t','hm','gm'].forEach((u,i)=>gl.uniform1i(gl.getUniformLocation(pr,u),i));if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error('v3',gl.getProgramInfoLog(pr));
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
   [['p',0],['n',12]].forEach(([n,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)});
@@ -459,7 +459,7 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
     if(!s.drag){s.yaw+=s.vy;s.pit+=s.vp;s.vy*=.94;s.vp*=.94}s.pit=Math.max(-1.5,Math.min(1.5,s.pit));
     const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pit),sp=Math.sin(s.pit);
     gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.uniformMatrix3fv(ur,false,[cy,sp*sy,-cp*sy, 0,cp,sp, sy,-sp*cy,cp*cy]);gl.uniform3f(uk,w/h,Math.min(2.75,7.6*w/h),s.D);
+    gl.uniformMatrix3fv(ur,false,[cy,sp*sy,-cp*sy, 0,cp,sp, sy,-sp*cy,cp*cy]);gl.uniform3f(uk,w/h,Math.min(1.95,5.4*w/h),s.D);
     gl.drawElements(gl.TRIANGLES,I.length,gl.UNSIGNED_SHORT,0);s.raf=requestAnimationFrame(s.frame)};
   let lx=0,ly=0;c.onpointerdown=e=>{v3.classList.add('used');s.drag=1;s.idle=0;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)};
   c.onpointermove=e=>{if(!s.drag)return;s.vy=(e.clientX-lx)*.009;s.vp=(e.clientY-ly)*.009;s.yaw+=s.vy;s.pit+=s.vp;lx=e.clientX;ly=e.clientY};
