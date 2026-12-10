@@ -147,10 +147,10 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 @media(max-width:760px){#v3{left:0;top:6vh;width:52vw;height:44vh}#v3i{bottom:3vh}}
 
 /* ---------- revista de la mesa ---------- */
-.revtip{position:absolute;pointer-events:none;transition:opacity .4s;animation:revbob 2.6s ease-in-out infinite}
-.revtip span{position:absolute;left:0;top:0;transform:translate(-50%,-100%) scaleX(-1);font-size:23px;font-weight:600;letter-spacing:.03em;white-space:nowrap;background:#c8101a;color:#fff;padding:12px 22px;border-radius:99px;box-shadow:0 3px 14px #0006}
-.revtip span::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;margin-left:-8px;background:#c8101a;transform:rotate(45deg)}
-@keyframes revbob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+.revtip{position:absolute;pointer-events:none;transition:opacity .4s;transform-origin:0 0;animation:revbob 3.4s ease-in-out infinite}
+.revtip span{position:absolute;left:0;top:0;transform:translate(-50%,-100%) scaleX(-1);font-size:17px;font-weight:600;letter-spacing:.03em;white-space:nowrap;background:#c8101a;color:#fff;padding:9px 17px;border-radius:99px;box-shadow:0 3px 14px #0006}
+.revtip span::after{content:"";position:absolute;left:50%;bottom:-6px;width:13px;height:13px;margin-left:-6.5px;background:#c8101a;transform:rotate(45deg)}
+@keyframes revbob{0%,100%{transform:translateY(0) scale(.94)}45%,55%{transform:translateY(-7px) scale(1.1)}}
 .zoomed .revtip,.dusk .revtip,.magz .revtip{opacity:0}
 body.magz #room{transition-duration:.95s;transition-timing-function:cubic-bezier(.5,0,.2,1)}
 #mag{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:#0000;transition:background .6s;perspective:2600px;--ph:min(80vh,63vw);--pw:calc(var(--ph)*.72);font-size:calc(var(--ph)/42)}
