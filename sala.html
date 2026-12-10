@@ -145,12 +145,43 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 #v3.on{display:block}#v3i{filter:drop-shadow(0 .1rem .25rem #0009);position:absolute;left:50%;bottom:6vh;width:3.2rem;height:3.2rem;margin-left:-1.6rem;pointer-events:none;filter:drop-shadow(0 .1rem .3rem #000a);}#v3.used #v3i{display:none}#v3>canvas:first-child{width:100%;height:100%;display:block;cursor:grab;filter:drop-shadow(0 1rem 1.2rem #0007)}#v3>canvas:first-child:active{cursor:grabbing}
 #v3x{position:absolute;top:-.4rem;right:-.4rem;width:2rem;height:2rem;border-radius:50%;background:#fffffff0;color:#111;font-size:1.2rem;line-height:1;z-index:1;box-shadow:0 .2rem .8rem #0006}
 @media(max-width:760px){#v3{left:0;top:6vh;width:52vw;height:44vh}#v3i{bottom:3vh}}
+
+/* ---------- revista de la mesa ---------- */
+.revtip{position:absolute;pointer-events:none;transition:opacity .4s;animation:revbob 2.6s ease-in-out infinite}
+.revtip span{position:absolute;left:0;top:0;transform:translate(-50%,-100%) scaleX(-1);font-size:12px;letter-spacing:.06em;white-space:nowrap;background:#c8101a;color:#fff;padding:7px 13px;border-radius:99px;box-shadow:0 3px 14px #0006}
+.revtip span::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#c8101a;transform:rotate(45deg)}
+@keyframes revbob{0%,100%{margin-top:0}50%{margin-top:-7px}}
+.zoomed .revtip,.dusk .revtip,.magz .revtip{opacity:0}
+#mag{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:#0000;transition:background .6s;perspective:2600px;--ph:min(80vh,63vw);--pw:calc(var(--ph)*.72);font-size:calc(var(--ph)/42)}
+#mag.on{display:flex}#mag.in{background:#000000b8}
+.book{position:relative;width:calc(var(--pw)*2);height:var(--ph);transform-style:preserve-3d;transform:translateX(-25%) scale(.12);opacity:0;transition:transform 1s cubic-bezier(.5,0,.2,1),opacity .35s}
+#mag.in .book{opacity:1;transform:translateX(var(--bx,-25%)) scale(1)}
+.sheet{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.05s cubic-bezier(.45,0,.2,1);cursor:pointer}
+.sheet.f{transform:rotateY(-180deg)}
+.pg{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;overflow:hidden;color:#1c1a18;display:flex;flex-direction:column;box-shadow:0 1em 3em #0008}
+.pg.b{transform:rotateY(180deg)}
+.pg.fr::after,.pg.b::after{content:"";position:absolute;top:0;bottom:0;width:9%;pointer-events:none}
+.pg.fr::after{left:0;background:linear-gradient(90deg,#0000002e,transparent)}.pg.b::after{right:0;background:linear-gradient(270deg,#0000002e,transparent)}
+.pg.cov{background:linear-gradient(135deg,#d2141f,#b50d17);align-items:center;color:#fff;text-align:center}
+.pg.cov img{width:64%;margin-top:22%;filter:brightness(0) invert(1)}
+.pg.cov small{margin-top:auto;margin-bottom:9%;font-size:.95em;letter-spacing:.28em;text-transform:uppercase;opacity:.85}
+.pg.cov p{margin:1.2em 2.4em 0;font-size:1.05em;line-height:1.7}.pg.cov p a{color:#fff}
+.ban{height:50.6%;flex:none;background-size:200% 100%;background-repeat:no-repeat}.ban.l{background-position:left top}.ban.r{background-position:right top}
+.pgc{padding:1.6em 1.9em;display:flex;flex-direction:column;gap:.7em;min-height:0;flex:1}
+.pgc h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.3em;line-height:1.02;font-weight:500;margin:0}
+.pgc .k{font-size:.78em;letter-spacing:.2em;text-transform:uppercase;color:#c8101a}
+.pgc p{margin:0;font-size:1.02em;line-height:1.5;color:#55504a}
+.pgc a.go{margin-top:auto;align-self:flex-start;font-size:.85em;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#1c1a18;padding:.7em 1.2em;border-radius:99px;text-decoration:none}
+.pgc .im{flex:1;min-height:0;background-size:cover;background-position:center;border-radius:.4em}.pgc .im.ct{background-size:contain;background-repeat:no-repeat}
+.pgn{position:absolute;bottom:.8em;font-size:.72em;letter-spacing:.14em;color:#9a948c}.pg.b .pgn{left:1.9em}.pg.fr .pgn{right:1.9em}
+#magx{position:fixed;top:1.2rem;right:1.2rem;z-index:31;height:2.5rem;padding:0 1.1rem;border-radius:2rem;background:#fffffff0;color:#111;font-size:.85rem;box-shadow:0 .3rem 1rem #0006;opacity:0;transition:opacity .4s}
+#mag.in #magx{opacity:1}
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="room"><div id="mir">
-    <img class="bg" src="render/base.jpg?v=13" alt="Salón">
+    <img class="bg" src="render/base.jpg?v=14" alt="Salón">
     <div id="day"></div>
     <div id="sky"></div>
     <div id="full"><div class="slot"><img alt=""></div><div class="slot"><img alt=""></div></div>
@@ -211,7 +242,7 @@ const C={
 const ORDER=['vent','techo','apli','pie','sobr'];
 const $=s=>document.querySelector(s), things=$('#things'), room=$('#room');
 let cur=null, tab=0; const sel={}, P={};
-const MAN=await (await fetch(R+'manifest.json?v=13')).json();
+const MAN=await (await fetch(R+'manifest.json?v=14')).json();
 const pad=n=>String(n).padStart(2,'0');
 
 // ---------- de dia: recortes renderizados del modelo elegido (apagado) + encendido que late ----------
@@ -219,13 +250,13 @@ const day=$('#day');
 function patch(k,box,suf){
   const el=document.createElement('div');el.className='patch';
   Object.assign(el.style,{left:box[0]*W+'px',top:box[1]*H+'px',width:(box[2]-box[0])*W+'px',height:(box[3]-box[1])*H+'px'});
-  el.innerHTML=`<img class="off" src="${R}${k}_0_doff${suf}.jpg?v=13" alt="">`;
+  el.innerHTML=`<img class="off" src="${R}${k}_0_doff${suf}.jpg?v=14" alt="">`;
   day.append(el);return {el,suf};
 }
 // silueta real de cada modelo: de ahi salen el destello, la zona de clic y el encuadre
-const MK=await (await fetch(R+'masks.json?v=13')).json(), EL={};
+const MK=await (await fetch(R+'masks.json?v=14')).json(), EL={};
 function place(k){const m=MAN[k],e=EL[k],d=MK[k+'_'+sel[k]],[x0,y0,x1,y1]=d.bb;
-  const bx=m.box[0]*W,by=m.box[1]*H,bw=(m.box[2]-m.box[0])*W,bh=(m.box[3]-m.box[1])*H,u=`url(${R}mask_${k}_${sel[k]}.png?v=13)`;
+  const bx=m.box[0]*W,by=m.box[1]*H,bw=(m.box[2]-m.box[0])*W,bh=(m.box[3]-m.box[1])*H,u=`url(${R}mask_${k}_${sel[k]}.png?v=14)`;
   e.sh.forEach(s=>s.remove());
   // un destello por pieza (p. ej. los dos apliques), todos a la vez
   e.sh=d.parts.map(([a,b,c,f])=>{const s=document.createElement('div');s.className='sheen';s.style.setProperty('--d',(x0/W*2.4).toFixed(2)+'s');
@@ -248,7 +279,7 @@ ORDER.forEach(k=>{const m=MAN[k],c=C[k]; sel[k]=0;
 // ---------- anochecer: timelapse renderizado (sol que cae hasta la noche) ----------
 const sky=$('#sky'),SKY=[],TLMS=2600;   // duracion del timelapse, igual al anochecer que al amanecer
 
-for(let i=1;i<=MAN.K;i++){const im=new Image();im.alt='';im.src=R+(i<MAN.K?'tl_'+i:'night')+'.jpg?v=13';sky.append(im);SKY.push(im)}
+for(let i=1;i<=MAN.K;i++){const im=new Image();im.alt='';im.src=R+(i<MAN.K?'tl_'+i:'night')+'.jpg?v=14';sky.append(im);SKY.push(im)}
 let gen=0,night=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // posicion continua (0 = dia, K = noche) calculada por tiempo real: cada fotograma se funde con el siguiente
 let skyIv=0;
@@ -262,7 +293,7 @@ async function toDay(g){if(await skyTo(0,g))document.body.classList.remove('dusk
 // ---------- de noche: sala completa iluminada solo por la luz elegida ----------
 const FULL=[...document.querySelectorAll('#full .slot')];let fi=0;
 const load=src=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=src});
-async function lit(k,g,keep){const src=`${R}${dayM?'d':''}full_${k}_${sel[k]}.jpg?v=13`;await load(src);if(g!=gen)return;
+async function lit(k,g,keep){const src=`${R}${dayM?'d':''}full_${k}_${sel[k]}.jpg?v=14`;await load(src);if(g!=gen)return;
   const a=FULL[fi^=1],b=FULL[fi^1];a.querySelector('img').src=src;a.style.zIndex=2;b.style.zIndex=1;
   // el ventilador animado va dentro de la misma capa: se funde con ella y empieza a abrirse en el momento del clic
   if(k=='vent'){a.append(fanp);ventPlay(keep)}else{if(fanp.parentNode==a)fanp.remove();setTimeout(()=>{if(cur!='vent')ventStop()},1700)}
@@ -278,7 +309,7 @@ const VSD=VS.map(v=>({...v,p:'d'+v.p}));   // los mismos fotogramas renderizados
 [...VS,...VSD].forEach(v=>{v.F=[];for(let i=0;i<v.o;i++)v.F.push(`${v.p}_a_${pad(i)}`);for(let j=1;j<v.l;j++)v.F.push(`${v.p}_l_${pad(j)}`)});
 const cv=fanp.querySelector('canvas'),cx=cv.getContext('2d');let raf=0;
 // se precargan y decodifican todos los fotogramas para que el giro vaya fluido (30 fps, por tiempo real)
-function ventLoad(v){if(!v.ready){v.I=v.F.map(n=>{const i=new Image();i.src=R+n+'.jpg?v=13';return i});v.ready=Promise.all(v.I.map(i=>i.decode().catch(()=>{})))}return v.ready}
+function ventLoad(v){if(!v.ready){v.I=v.F.map(n=>{const i=new Image();i.src=R+n+'.jpg?v=14';return i});v.ready=Promise.all(v.I.map(i=>i.decode().catch(()=>{})))}return v.ready}
 const draw=(v,i)=>{const im=v.I&&v.I[i];if(im&&im.naturalWidth){if(cv.width!=im.naturalWidth||cv.height!=im.naturalHeight){cv.width=im.naturalWidth;cv.height=im.naturalHeight}cx.drawImage(im,0,0);return 1}};
 const vcur=()=>{const a=dayM?VSD:VS;return a[sel.vent]||a[0]};let fanT0=0;
 async function ventPlay(keep){const g=gen,v=vcur(),fb=v.fb;if(!(keep&&fanV))clearInterval(raf);
@@ -329,7 +360,7 @@ varying vec2 v;uniform sampler2D t0,t1,t2,t3,t4,m;uniform float w1,w2,w3,w4,time
     if(!e){const f=im.naturalWidth/W;t2.drawImage(im,x0*f,y0*f,bw*f,bh*f,0,0,tc.width,tc.height);e={x:mk(tc)};TEX.set(key,e);
       if(TEX.size>16){let o=null;for(const [q,z] of TEX)if(!o||z.t<o[1].t)o=[q,z];gl.deleteTexture(o[1].x);TEX.delete(o[0])}}
     e.t=now;return e.x};
-  const mi=new Image();let mt=null;mi.onload=()=>{mt=mk(mi)};mi.src=R+'curtain.png?v=13';
+  const mi=new Image();let mt=null;mi.onload=()=>{mt=mk(mi)};mi.src=R+'curtain.png?v=14';
   const bg=$('#room .bg');
   const frame=now=>{requestAnimationFrame(frame);if(!mt)return;
     const L=[[bg,1]],f=Math.floor(night);if(f>=1)L.push([SKY[f-1],1]);if(f<SKY.length&&night-f>.002)L.push([SKY[f],night-f]);
@@ -369,10 +400,26 @@ let dayM=0;const dn=$('#dn'),dnTxt=()=>{dn.title=dayM?'Ver de noche':'Ver de dí
 dn.onclick=()=>{if(!cur)return;const g=++gen;dayM^=1;dnTxt();if(dayM)toDay(g);else toNight(g);lit(cur,g,1)};
 async function open(k){const g=++gen;cur=k;tab=0;dayM=0;dnTxt();wideM=0;wdTxt();document.body.classList.add('zoomed');render();cam();
   // la luz se va encendiendo mientras anochece: nunca queda la sala a oscuras
-  if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=13`);toNight(g);await wait(200)}
+  if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=14`);toNight(g);await wait(200)}
   if(g==gen)lit(k,g)}
 function close(){const g=++gen,wasV=cur=='vent';cur=null;dayM=0;dnTxt();wideM=0;wdTxt();document.body.classList.remove('zoomed');render();cam();
   if(wasV&&fanV)ventClose().then(()=>{if(g==gen){dark();toDay(g)}});else{dark();toDay(g)}}   // se apaga la luz y amanece a la vista
+
+// ---------- revista de la mesa: zoom, se abre y se pasan las paginas ----------
+const REVB=[1284,724,101,23];   // caja de la revista en la imagen sin espejo (x,y,ancho,alto)
+const mag=$('#mag'),book=mag.querySelector('.book'),sheets=[...mag.querySelectorAll('.sheet')];let magP=0,magOn=0,magG=0;
+function magSet(){sheets.forEach((s,i)=>{s.classList.toggle('f',i<magP);s.style.zIndex=i<magP?i+1:sheets.length-i});
+  book.style.setProperty('--bx',magP==0?'-25%':magP==sheets.length?'25%':'0%')}
+async function openMag(){if(cur||magOn)return;const g=++magG;magOn=1;magP=0;magSet();document.body.classList.add('magz');
+  view(W-(REVB[0]+REVB[2]/2),REVB[1]+REVB[3]/2,3.4);await wait(1050);if(g!=magG)return;
+  mag.classList.add('on');mag.offsetWidth;mag.classList.add('in');await wait(950);if(g!=magG)return;magP=1;magSet()}
+async function closeMag(){if(!magOn)return;const g=++magG;magOn=0;magP=0;magSet();await wait(mag.classList.contains('in')?750:0);
+  mag.classList.remove('in');document.body.classList.remove('magz');cam();await wait(600);if(g==magG)mag.classList.remove('on')}
+sheets.forEach((s,i)=>s.onclick=e=>{if(e.target.closest('a'))return;e.stopPropagation();if(i<magP)magP=i;else magP=i+1;if(magP==0)return closeMag();magSet()});
+$('#magx').onclick=closeMag;mag.onclick=e=>{if(e.target==mag)closeMag()};addEventListener('keydown',e=>{if(!magOn)return;if(e.key=='Escape')closeMag();if(e.key=='ArrowRight'&&magP<sheets.length){magP++;magSet()}if(e.key=='ArrowLeft'&&magP>1){magP--;magSet()}});
+{const h=document.createElement('button');h.className='hit';h.setAttribute('aria-label','Revista Alemar');h.onclick=openMag;
+ Object.assign(h.style,{left:REVB[0]-22+'px',top:REVB[1]-22+'px',width:REVB[2]+44+'px',height:REVB[3]+44+'px'});things.append(h);
+ const tp=document.createElement('div');tp.className='revtip';tp.innerHTML='<span>Hojea nuestra revista</span>';Object.assign(tp.style,{left:REVB[0]+REVB[2]/2+'px',top:REVB[1]-16+'px'});things.append(tp)}
 // ---------- recorrer la sala deslizando (cuando no cabe entera) ----------
 function panTo(v,smooth){if(cur)return;pan=v;room.style.transition=smooth?'transform .35s ease-out':'none';cam();clearTimeout(panTo.t);panTo.t=setTimeout(()=>room.style.transition='',smooth?400:80)}
 {let sx=null,p0=0,moved=false;const dk=$('#dock');
@@ -422,7 +469,7 @@ function render(){
 $('#tabs').onclick=e=>{if(e.target.dataset.t){tab=+e.target.dataset.t;render()}};
 $('#pb').onclick=e=>{if(e.target.closest('[data-m3d]')){if(v3.classList.contains('on'))return close3d();open3d(C[cur].items[sel[cur]].mando.n);return}const b=e.target.closest('[data-i]');if(!b||tab)return;const i=+b.dataset.i,k=cur;if(i==sel[k])return;
   sel[k]=i;render();if(night>0||dayM)lit(k,gen);
-  for(const p of P[k]){p.el.querySelector('.off').src=`${R}${k}_${i}_doff${p.suf}.jpg?v=13`}
+  for(const p of P[k]){p.el.querySelector('.off').src=`${R}${k}_${i}_doff${p.suf}.jpg?v=14`}
   place(k);cam()};
 room.style.transition='none';cam();requestAnimationFrame(()=>room.style.transition='');
 
@@ -507,6 +554,25 @@ function orb(){const c=$('#v3i'),g=c.getContext('2d'),R=50,t0=performance.now(),
 function close3d(){v3.classList.remove('on');if(v3s)cancelAnimationFrame(v3s.raf)}
 addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
 </script>
+
+<div id="mag" aria-hidden="true"><button id="magx">Cerrar revista ✕</button><div class="book">
+ <div class="sheet">
+  <div class="pg fr cov"><img src="logo-alemar.png" alt="Alemar"><small>Iluminación · 2026-2027</small></div>
+  <div class="pg b"><div class="ban l" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_imageslider/views/img/00bf2d4c69edbb52c04f3675e432f1a7f1bc49ed_SLIDER_novedades_2026-2027.jpg)"></div><div class="pgc"><span class="k">Novedades</span><h2>Iluminación 2026-2027</h2><p>La nueva colección ya está disponible en nuestra web. Consulta con tu representante.</p><a class="go" href="https://www.grupoiluminacionajp.com/es/40-novedades" target="_blank" rel="noopener">Ver novedades</a></div><span class="pgn">2</span></div>
+ </div>
+ <div class="sheet">
+  <div class="pg fr"><div class="ban r" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_imageslider/views/img/00bf2d4c69edbb52c04f3675e432f1a7f1bc49ed_SLIDER_novedades_2026-2027.jpg)"></div><div class="pgc"><span class="k">Catálogos</span><div class="im" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_subbanner/views/img/14ab1ea41665ac86e80575217ddd9a7f6d51667d_Portada%20cat%C3%A1logos2.jpg)"></div><a class="go" href="https://www.grupoiluminacionajp.com/content/18-catalogos" target="_blank" rel="noopener">Ver catálogos</a></div><span class="pgn">3</span></div>
+  <div class="pg b"><div class="ban l" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_imageslider/views/img/329ed2c4f75c5666ade209c918696f3416a52343_SLIDER_promocion_2026-2027.jpg)"></div><div class="pgc"><span class="k">Promoción</span><h2>20% de descuento adicional</h2><p>Iluminación en artículos seleccionados. Ya disponible en nuestra web.</p><a class="go" href="https://www.grupoiluminacionajp.com/es/70-promocion" target="_blank" rel="noopener">Ver promoción</a></div><span class="pgn">4</span></div>
+ </div>
+ <div class="sheet">
+  <div class="pg fr"><div class="ban r" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_imageslider/views/img/329ed2c4f75c5666ade209c918696f3416a52343_SLIDER_promocion_2026-2027.jpg)"></div><div class="pgc"><span class="k">Productos destacados</span><div class="im ct" style="background-image:url(https://www.grupoiluminacionajp.com/4184-home_default/aplique-1l-barolo-negro-cuero-1-x-60w-e-27.jpg)"></div><p><b>Aplique Barolo negro / cuero</b> · Colección Barolo · Ref. 60266</p></div><span class="pgn">5</span></div>
+  <div class="pg b"><div class="ban l" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_imageslider/views/img/e42baf7452f8111c701089d7d132e3004edde2a8_SLIDER_4.jpg)"></div><div class="pgc"><span class="k">Nuestra empresa</span><div class="im" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_subbanner/views/img/c7c4588810d87e35b79497638fa75c6093a337fd_Banner2.jpg)"></div><a class="go" href="https://www.grupoiluminacionajp.com/es/content/4-sobre-nosotros" target="_blank" rel="noopener">Conócenos</a></div><span class="pgn">6</span></div>
+ </div>
+ <div class="sheet">
+  <div class="pg fr"><div class="ban r" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_imageslider/views/img/e42baf7452f8111c701089d7d132e3004edde2a8_SLIDER_4.jpg)"></div><div class="pgc"><span class="k">Actualidad</span><div class="im" style="background-image:url(https://www.grupoiluminacionajp.com/modules/tc_subbanner/views/img/0c76ce41cb0c86dd4d40ea094dc377230b1038a3_BannerNoticias.jpg)"></div><a class="go" href="https://www.grupoiluminacionajp.com/content/22-noticias" target="_blank" rel="noopener">Ver noticias</a></div><span class="pgn">7</span></div>
+  <div class="pg b cov"><img src="logo-alemar.png" alt="Alemar"><p>+34 962 715 261<br>ventas@grupoiluminacionajp.com</p><small>Grupo Iluminación AJP</small></div>
+ </div>
+</div></div>
 <script>/* contador: un codigo anonimo al azar por dispositivo y el numero de veces que ha entrado */
 (function(){var d,n=1;try{d=localStorage.getItem('al_d');if(!/^\d{4}$/.test(d)){d=''+(1000+Math.floor(Math.random()*9000));localStorage.setItem('al_d',d);localStorage.removeItem('al_n')}n=(+localStorage.getItem('al_n')||0)+1;localStorage.setItem('al_n',n)}catch(e){}
 if(d)window.goatcounter={path:'/visitante-'+d+(innerWidth<=760?'-movil':'-pc'),title:'Entradas: '+n}})()</script>
