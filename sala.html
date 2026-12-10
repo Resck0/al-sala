@@ -277,9 +277,14 @@ async function ventPlay(){const g=gen,v=VS[sel.vent]||VS[0],fb=v.fb;clearInterva
   Object.assign(fanp.style,{left:fb[0]*W+'px',top:fb[1]*H+'px',width:(fb[2]-fb[0])*W+'px',height:(fb[3]-fb[1])*H+'px'});
   if(!draw(v,0))cx.clearRect(0,0,cv.width,cv.height);
   await ventLoad(v);if(g!=gen||cur!='vent'||v!=(VS[sel.vent]||VS[0]))return;draw(v,0);
-  const t0=performance.now();let last=-1;clearInterval(raf);
-  raf=setInterval(()=>{let i=Math.floor((performance.now()-t0)/33.34);if(i>=v.o)i=v.o-1+((i-v.o+1)%v.l);if(i!=last){draw(v,i);last=i}},16)}
-function ventStop(){clearInterval(raf)}
+  const t0=performance.now();let last=-1;clearInterval(raf);fanV=v;fanI=0;
+  raf=setInterval(()=>{let i=Math.floor((performance.now()-t0)/33.34);if(i>=v.o)i=v.o-1+((i-v.o+1)%v.l);if(i!=last){draw(v,i);last=i;fanI=i}},16)}
+let fanV=null,fanI=0;
+// al volver a la sala: el ventilador frena y recoge las palas antes de apagarse
+function ventClose(){clearInterval(raf);const v=fanV;fanV=null;if(!v||!v.I)return Promise.resolve();
+  const i0=Math.min(fanI,v.o-1),t0=performance.now();let last=-1;
+  return new Promise(res=>{raf=setInterval(()=>{const i=Math.max(0,i0-Math.floor((performance.now()-t0)/16.67));if(i!=last){draw(v,i);last=i}if(i==0){clearInterval(raf);res()}},16)})}
+function ventStop(){clearInterval(raf);fanV=null}
 setTimeout(()=>ventLoad(VS[0]),1200);
 
 // ---------- aire: el balcon esta abierto y los visillos se mueven (ondulacion suave dentro de su silueta) ----------
@@ -354,7 +359,8 @@ async function open(k){const g=++gen;cur=k;tab=0;dayM=0;dnTxt();document.body.cl
   // la luz se va encendiendo mientras anochece: nunca queda la sala a oscuras
   if(night<SKY.length){load(`${R}full_${k}_${sel[k]}.jpg?v=12`);toNight(g);await wait(200)}
   if(g==gen)lit(k,g)}
-function close(){const g=++gen;cur=null;dayM=0;dnTxt();document.body.classList.remove('zoomed');render();cam();dark();toDay(g)}   // se apaga la luz y amanece a la vista
+function close(){const g=++gen,wasV=cur=='vent';cur=null;dayM=0;dnTxt();document.body.classList.remove('zoomed');render();cam();
+  if(wasV&&fanV)ventClose().then(()=>{if(g==gen){dark();toDay(g)}});else{dark();toDay(g)}}   // se apaga la luz y amanece a la vista
 // ---------- recorrer la sala deslizando (cuando no cabe entera) ----------
 function panTo(v,smooth){if(cur)return;pan=v;room.style.transition=smooth?'transform .35s ease-out':'none';cam();clearTimeout(panTo.t);panTo.t=setTimeout(()=>room.style.transition='',smooth?400:80)}
 {let sx=null,p0=0,moved=false;const dk=$('#dock');
