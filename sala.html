@@ -475,7 +475,7 @@ function orb(){const c=$('#v3i'),g=c.getContext('2d'),R=50,t0=performance.now(),
     g.clearRect(0,0,128,128);g.strokeStyle='#fff';g.lineWidth=5.5;g.lineCap='round';
     for(const[u,v,n]of rings){const pt=th=>[0,1,2].map(i=>u[i]*Math.cos(th)+v[i]*Math.sin(th));
       for(const o of[0]){const e=o+5.3;g.lineCap='butt';for(let k=0;k<60;k++)seg(pt(o+k*5.3/60),pt(o+(k+1.15)*5.3/60));g.lineCap='round';
-        const E=pt(e),B=pt(e-.5);for(const s of[-1,1]){const q=[0,1,2].map(i=>B[i]+s*n[i]*.34),l=Math.hypot(...q);seg(E,q.map(v=>v/l))}}}
+        const E=pt(o),B=pt(o+.5);for(const s of[-1,1]){const q=[0,1,2].map(i=>B[i]+s*n[i]*.34),l=Math.hypot(...q);seg(E,q.map(v=>v/l))}}}
     g.globalAlpha=1};step()}
 function close3d(){v3.classList.remove('on');if(v3s)cancelAnimationFrame(v3s.raf)}
 addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
