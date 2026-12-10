@@ -149,7 +149,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 /* ---------- revista de la mesa ---------- */
 .revtip{position:absolute;pointer-events:none;transition:opacity .4s}
 .revtip span{position:absolute;left:0;top:0;transform:translate(-50%,-100%) scaleX(-1);font-size:15px;font-weight:600;letter-spacing:.03em;white-space:nowrap;background:#ddd5c8;color:#a30d16;padding:7px 14px;border-radius:99px;box-shadow:0 2px 7px #0004;pointer-events:auto;cursor:pointer;transition:box-shadow .35s}
-.revglow{position:absolute;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .35s;mix-blend-mode:screen;background:radial-gradient(ellipse at center,#ffffff80 0,#ffffff66 35%,#ffffff2e 55%,#fff0 72%)}
+.revglow{position:absolute;pointer-events:none;opacity:0;transition:opacity .35s;background:url(render/rev_glow.png?v=15) 0 0/100% 100% no-repeat}
 .revhit:hover ~ .revglow,.revtip:hover ~ .revglow{opacity:1}.zoomed .revglow,.dusk .revglow,.magz .revglow{opacity:0!important}
 .revtip span::after{content:"";position:absolute;left:50%;bottom:-4px;width:10px;height:10px;margin-left:-5px;background:#ddd5c8;transform:rotate(45deg)}
 @keyframes revbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
@@ -444,7 +444,7 @@ $('#magx').onclick=closeMag;mag.onclick=e=>{if(e.target==mag)closeMag()};addEven
 {const h=document.createElement('button');h.className='hit revhit';h.setAttribute('aria-label','Revista Alemar');h.onclick=openMag;mag._h=h;
  Object.assign(h.style,{left:REVB[0]-22+'px',top:REVB[1]-22+'px',width:REVB[2]+44+'px',height:REVB[3]+44+'px'});things.append(h);
  const tp=document.createElement('div');tp.className='revtip';tp.innerHTML='<span>Hojea nuestra revista</span>';tp.firstChild.onclick=openMag;
- const gl=document.createElement('div');gl.className='revglow';Object.assign(gl.style,{left:REVB[0]-34+'px',top:REVB[1]-24+'px',width:REVB[2]+68+'px',height:REVB[3]+48+'px'});Object.assign(tp.style,{left:REVB[0]+REVB[2]/2+'px',top:REVB[1]-7+'px'});things.append(tp,gl)}
+ const gl=document.createElement('div');gl.className='revglow';Object.assign(gl.style,{left:'1185.33px',top:'645.33px',width:'297px',height:'167px'});Object.assign(tp.style,{left:REVB[0]+REVB[2]/2+'px',top:REVB[1]-7+'px'});things.append(tp,gl)}
 // ---------- recorrer la sala deslizando (cuando no cabe entera) ----------
 function panTo(v,smooth){if(cur)return;pan=v;room.style.transition=smooth?'transform .35s ease-out':'none';cam();clearTimeout(panTo.t);panTo.t=setTimeout(()=>room.style.transition='',smooth?400:80)}
 {let sx=null,p0=0,moved=false;const dk=$('#dock');
