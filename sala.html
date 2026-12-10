@@ -162,7 +162,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
 <nav class="dock" id="dock"></nav>
 
 <div id="tut"><p>Desliza el dedo por la barra<br>para moverte por la sala<small>Toca para empezar</small></p><div class="tr"></div><div class="dot"></div><div class="fg"><img src="mano.png" alt=""></div></div>
-<div id="v3"><button id="v3x" aria-label="Cerrar">×</button><canvas></canvas></div>
+<div id="v3"><canvas></canvas></div>
 <aside id="panel">
   <div class="ph">
     <button class="propanel" id="pro2">Acceso profesionales</button>
@@ -392,7 +392,7 @@ function render(){
   $('#pb').innerHTML=h+`<p class="ej">Precios, stock y llegadas son datos de ejemplo.</p>`;
 }
 $('#tabs').onclick=e=>{if(e.target.dataset.t){tab=+e.target.dataset.t;render()}};
-$('#pb').onclick=e=>{if(e.target.closest('[data-m3d]')){open3d(C[cur].items[sel[cur]].mando.n);return}const b=e.target.closest('[data-i]');if(!b||tab)return;const i=+b.dataset.i,k=cur;if(i==sel[k])return;
+$('#pb').onclick=e=>{if(e.target.closest('[data-m3d]')){if(v3.classList.contains('on'))return close3d();open3d(C[cur].items[sel[cur]].mando.n);return}const b=e.target.closest('[data-i]');if(!b||tab)return;const i=+b.dataset.i,k=cur;if(i==sel[k])return;
   sel[k]=i;render();if(night>0)lit(k,gen);
   for(const p of P[k]){p.el.querySelector('.off').src=`${R}${k}_${i}_doff${p.suf}.jpg?v=11`}
   place(k);cam()};
@@ -402,22 +402,29 @@ room.style.transition='none';cam();requestAnimationFrame(()=>room.style.transiti
 const v3=$('#v3');let v3s=null;
 function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{antialias:true,alpha:true});if(!gl)return null;
   // frontal del mando (teclado y logo) pintado en un lienzo y usado como textura
-  const T=document.createElement('canvas');T.width=512;T.height=1600;const x=T.getContext('2d'),tex=gl.createTexture();
+  const mk=()=>{const c=document.createElement('canvas');c.width=512;c.height=1600;return c},T=mk(),HM=mk(),GM=mk(),x=T.getContext('2d'),hx=HM.getContext('2d'),gx=GM.getContext('2d');
+  const TX=[0,1,2].map(()=>gl.createTexture()),up=(i,c)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,TX[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)};
+  // teclas de goma: [x,y,ancho,alto,radio]
+  const KEYS=[[140,78,74,60,22],[219,78,74,60,22],[298,78,74,60,22],[140,146,74,60,22],[298,146,74,60,22],[160,614,60,66,18],[226,614,60,66,18],[292,614,60,66,18],[160,690,60,66,18],[226,690,60,66,18],[292,690,60,66,18],[226,766,60,66,18]];
   const paint=logo=>{x.fillStyle='#5d6064';x.fillRect(0,0,512,1600);
-    const rr=(a,b,w,h,r,f)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=f;x.fill()},ci=(a,b,r,f)=>{x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=f;x.fill()};
+    const rr=(g,a,b,w,h,r,f)=>{g.beginPath();g.roundRect(a,b,w,h,r);g.fillStyle=f;g.fill()},ci=(g,a,b,r,f)=>{g.beginPath();g.arc(a,b,r,0,7);g.fillStyle=f;g.fill()};
     const tx=(s,a,b,z=28,f='#fff')=>{x.fillStyle=f;x.font=`700 ${z}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,a,b)};
-    rr(126,62,260,196,[96,96,40,40],'#2b2d30');rr(140,78,74,60,22,'#1d1e21');rr(219,78,74,60,22,'#1d1e21');rr(298,78,74,60,22,'#1d1e21');rr(140,146,74,60,22,'#1d1e21');rr(298,146,74,60,22,'#1d1e21');
+    // color: paneles de plastico oscuro y teclas de goma gris oscuro mate
+    rr(x,126,62,260,196,[96,96,40,40],'#222326');ci(x,256,420,158,'#222326');rr(x,146,600,220,252,[50,50,90,90],'#222326');
+    KEYS.forEach(([a,b,w,h,r])=>rr(x,a,b,w,h,r,'#3a3b3e'));ci(x,256,420,150,'#3a3b3e');ci(x,256,420,60,'#434447');
     tx('ON',177,108,22);tx('OFF',335,108,22);tx('F',177,176);tx('R',335,176);
     x.strokeStyle='#e0262d';x.lineWidth=5;x.lineCap='round';x.beginPath();x.arc(256,110,15,-1.0,4.15);x.stroke();x.beginPath();x.moveTo(256,90);x.lineTo(256,108);x.stroke();
-    ci(256,420,152,'#2b2d30');ci(256,420,60,'#17181a');x.strokeStyle='#6d7074';x.lineWidth=3;x.beginPath();x.arc(256,420,60,0,7);x.stroke();
     [['3',-90],['4',-30],['5',30],['6',90],['1',150],['2',210]].forEach(([s,d])=>{const r=d*Math.PI/180;tx(s,256+106*Math.cos(r),420+106*Math.sin(r),30)});
     for(let k=0;k<3;k++){x.save();x.translate(256,408);x.rotate(k*2.094);x.beginPath();x.ellipse(0,-13,7,13,.5,0,7);x.fillStyle='#fff';x.fill();x.restore()}tx('OFF',256,446,17);
-    rr(146,600,220,252,[50,50,90,90],'#2b2d30');[[160,614,'High',''],[226,614,'1H',''],[292,614,'≋',''],[160,690,'Clear',''],[226,690,'2H',''],[292,690,'8H',''],[226,766,'4H','']].forEach(([a,b,s])=>{rr(a,b,60,66,18,'#1d1e21');tx(s,a+30,b+33,s.length>3?15:22)});
+    [[160,614,'High'],[226,614,'1H'],[292,614,'≋'],[160,690,'Clear'],[226,690,'2H'],[292,690,'8H'],[226,766,'4H']].forEach(([a,b,s])=>tx(s,a+30,b+33,s.length>3?15:22));
+    // relieve (teclas que sobresalen) y brillo (blanco = plastico satinado, transparente = goma o pintura mate)
+    hx.filter='none';hx.fillStyle='#000';hx.fillRect(0,0,512,1600);hx.filter='blur(5px)';ci(hx,256,420,150,'#8a8a8a');KEYS.forEach(([a,b,w,h,r])=>rr(hx,a,b,w,h,r,'#fff'));ci(hx,256,420,60,'#fff');
+    gx.globalCompositeOperation='source-over';gx.fillStyle='#fff';gx.fillRect(0,0,512,1600);gx.globalCompositeOperation='destination-out';KEYS.forEach(([a,b,w,h,r])=>rr(gx,a,b,w,h,r,'#000'));ci(gx,256,420,150,'#000');
     if(logo&&logo.naturalWidth){const w=230,h=Math.round(w*logo.naturalHeight/logo.naturalWidth),L=document.createElement('canvas');L.width=w;L.height=h;const lx=L.getContext('2d');lx.drawImage(logo,0,0,w,h);
-      const d=lx.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const a=Math.max(0,Math.min(1,(p[i]-Math.min(p[i+1],p[i+2]))/110))*p[i+3]/255;p[i]=255;p[i+1]=28;p[i+2]=36;p[i+3]=a*255}lx.putImageData(d,0,0);x.drawImage(L,256-w/2,1150-h/2)}
-    else{x.save();x.transform(1,0,-.2,1,0,0);tx('ALEMAR',256+230,1150,52,'#d71a21');x.restore()}
-    gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,T);
-    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)};
+      const d=lx.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const a=Math.max(0,Math.min(1,(p[i]-Math.min(p[i+1],p[i+2]))/110))*p[i+3]/255;p[i]=238;p[i+1]=30;p[i+2]=38;p[i+3]=a*255}lx.putImageData(d,0,0);
+      x.drawImage(L,256-w/2,1150-h/2);gx.drawImage(L,256-w/2,1150-h/2)}
+    up(0,T);up(1,HM);up(2,GM)};
   paint();const lg=new Image();lg.onload=()=>paint(lg);lg.src='logo-alemar.png';
   // cuerpo: perfil en lagrima, frontal casi plano y trasera abombada
   const NP=96,NT=64,P=(p,th)=>{const a=.29*Math.sqrt(Math.max(0,Math.sin(Math.PI*Math.pow(p,.62)))),s=Math.sin(th);return [a*Math.cos(th),1-2*p,(s>0?.36:.85)*a*s-.06*Math.sin(Math.PI*p)]};
@@ -426,12 +433,16 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
     V.push(...q,n[0]/l,n[1]/l,n[2]/l)}
   for(let i=0;i<NP;i++)for(let j=0;j<NT;j++){const a=i*(NT+1)+j,b=a+NT+1;I.push(a,b,a+1,a+1,b,b+1)}
   const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
-  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec3 p,n;uniform mat3 r;uniform vec3 k;varying vec3 vn,on,op;void main(){vec3 q=r*p;vn=r*n;on=n;op=p;float z=k.z-q.z;gl_Position=vec4(q.x*k.y/k.x,q.y*k.y,(z-k.z)/1.6*z,z);}'));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec3 vn,on,op;void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 c=mix(vec3(.365,.376,.392),texture2D(t,vec2(op.x/.64+.5,(1.-op.y)*.5)).rgb,smoothstep(.02,.3,normalize(on).z));'+
-    'float d=max(dot(n,normalize(vec3(.45,.6,.7))),0.)*.7+max(dot(n,normalize(vec3(-.7,-.2,.5))),0.)*.22;vec3 r=reflect(vec3(0.,0.,-1.),n);'+
-    // plastico satinado: brillo nitido de una ventana, reflejo suave del entorno y borde mas claro
-    'float s=pow(max(dot(n,normalize(vec3(.3,.55,1.))),0.),90.)*.75+pow(max(dot(n,normalize(vec3(-.5,.2,1.))),0.),28.)*.14;float e=smoothstep(.5,.66,r.y)*smoothstep(.95,.78,r.y)*.13;float f=pow(1.-max(n.z,0.),4.)*.22;gl_FragColor=vec4(c*(.34+d*.85)+s+e+f,1.);}'));
-  gl.linkProgram(pr);gl.useProgram(pr);
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec3 p,n;uniform mediump mat3 r;uniform vec3 k;varying vec3 on,op;void main(){vec3 q=r*p;on=n;op=p;float z=k.z-q.z;gl_Position=vec4(q.x*k.y/k.x,q.y*k.y,(z-k.z)/1.6*z,z);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t,hm,gm;uniform mat3 r;varying vec3 on,op;void main(){vec2 uv=vec2(op.x/.64+.5,(1.-op.y)*.5);vec3 o=normalize(on);float m=smoothstep(.02,.3,o.z);'+
+    // relieve de las teclas: la normal se inclina segun la pendiente del mapa de alturas
+    'float h0=texture2D(hm,uv).r,hx=texture2D(hm,uv+vec2(.006,0.)).r-texture2D(hm,uv-vec2(.006,0.)).r,hy=texture2D(hm,uv+vec2(0.,.0019)).r-texture2D(hm,uv-vec2(0.,.0019)).r;o=normalize(o+m*vec3(-hx,hy,0.)*1.5);'+
+    'vec3 n=normalize(r*o);if(!gl_FrontFacing)n=-n;vec4 g4=texture2D(gm,uv);float gl=mix(1.,g4.r*g4.a,m);vec3 c=mix(vec3(.365,.376,.392),texture2D(t,uv).rgb,m);'+
+    'float d=max(dot(n,normalize(vec3(.45,.6,.7))),0.)*.7+max(dot(n,normalize(vec3(-.7,-.2,.5))),0.)*.22;vec3 rf=reflect(vec3(0.,0.,-1.),n);'+
+    // plastico satinado con brillo; la goma de las teclas y el logo pintado quedan mates
+    'float s=pow(max(dot(n,normalize(vec3(.3,.55,1.))),0.),90.)*.75+pow(max(dot(n,normalize(vec3(-.5,.2,1.))),0.),28.)*.14;float e=smoothstep(.5,.66,rf.y)*smoothstep(.95,.78,rf.y)*.13;float f=pow(1.-max(n.z,0.),4.)*.22;'+
+    'gl_FragColor=vec4(c*(.36+d*.85)+(s+e)*gl+f*(.25+.75*gl)+(1.-gl)*pow(max(n.z,0.),2.)*.03,1.);}'));
+  gl.linkProgram(pr);gl.useProgram(pr);['t','hm','gm'].forEach((u,i)=>gl.uniform1i(gl.getUniformLocation(pr,u),i));if(!gl.getProgramParameter(pr,gl.LINK_STATUS))console.error('v3',gl.getProgramInfoLog(pr));
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
   [['p',0],['n',12]].forEach(([n,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)});
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);gl.enable(gl.DEPTH_TEST);
@@ -448,7 +459,7 @@ function v3init(){const c=v3.querySelector('canvas'),gl=c.getContext('webgl',{an
   return s}
 function open3d(n){v3.classList.add('on');v3s=v3s||v3init();if(v3s){cancelAnimationFrame(v3s.raf);v3s.idle=0;v3s.frame()}}
 function close3d(){v3.classList.remove('on');if(v3s)cancelAnimationFrame(v3s.raf)}
-$('#v3x').onclick=close3d;addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
+addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
 </script>
 </body>
 </html>
