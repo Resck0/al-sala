@@ -186,9 +186,9 @@ body.magz #room{transition-duration:.95s;transition-timing-function:cubic-bezier
 #mag.in #magx{opacity:1}
 /* revista de verdad: fotogramas renderizados de la revista levantandose y abriendose */
 #rac{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
-#rabk{position:absolute;inset:0;display:none}#rah{position:absolute;left:333px;top:108px;width:1254px;height:864px;display:none}
-body.raopen #rabk,body.raopen #rah{display:block}
-#rah a{position:absolute;border-radius:10px;transition:box-shadow .2s,background .2s}#rah a:hover{box-shadow:0 0 22px 4px #ffffffd9;background:#ffffff26}
+#rabk{position:absolute;inset:0;display:none}#rah{position:absolute;left:333px;top:108px;width:1254px;height:864px;font-size:20.57px;opacity:0;pointer-events:none;transition:opacity .3s}
+body.raopen #rabk{display:block}body.raopen #rah{opacity:1;pointer-events:auto}
+#rah .pg{inset:auto;top:0;width:50%;height:100%;transform:none;box-shadow:none;backface-visibility:visible;-webkit-backface-visibility:visible}#rah .pg.b{left:0}#rah .pg.fr{left:50%}
 #rax{position:fixed;top:1.2rem;right:1.2rem;z-index:31;height:2.5rem;padding:0 1.1rem;border-radius:2rem;background:#fffffff0;color:#111;font-size:.85rem;box-shadow:0 .3rem 1rem #0006;opacity:0;pointer-events:none;transition:opacity .4s}
 body.raopen #rax{opacity:1;pointer-events:auto}
 body.magz #dock,body.magz .intro{opacity:0!important;pointer-events:none;transition:opacity .4s}
@@ -203,7 +203,7 @@ body.magz #dock,body.magz .intro{opacity:0!important;pointer-events:none;transit
     <div id="full"><div class="slot"><img alt=""></div><div class="slot"><img alt=""></div></div>
     <div id="things"></div>
     <canvas id="rac" width="1920" height="1080"></canvas>
-  </div><div id="rabk"></div><div id="rah"><a href="https://www.grupoiluminacionajp.com/es/40-novedades" target="_blank" rel="noopener" aria-label="Novedades" style="left:0%;top:0%;width:100%;height:50.6%"></a><a href="https://www.grupoiluminacionajp.com/es/70-promocion" target="_blank" rel="noopener" aria-label="Promoción" style="left:2.78%;top:57.2%;width:44.44%;height:13.3%"></a><a href="https://www.grupoiluminacionajp.com/es/" target="_blank" rel="noopener" aria-label="Aplique Barolo" style="left:2.78%;top:75.1%;width:44.44%;height:20%"></a><a href="https://www.grupoiluminacionajp.com/content/18-catalogos" target="_blank" rel="noopener" aria-label="Catálogos" style="left:52.78%;top:57.2%;width:44.44%;height:19.9%"></a><a href="https://www.grupoiluminacionajp.com/es/content/4-sobre-nosotros" target="_blank" rel="noopener" aria-label="Conócenos" style="left:52.78%;top:82%;width:21.53%;height:13.1%"></a><a href="https://www.grupoiluminacionajp.com/content/22-noticias" target="_blank" rel="noopener" aria-label="Noticias" style="left:75.69%;top:82%;width:21.53%;height:13.1%"></a></div></div>
+  </div><div id="rabk"></div><div id="rah"></div></div>
 </div>
 
 <div class="top">
@@ -427,6 +427,7 @@ const REVB=[1284,724,101,23];   // caja de la revista en la imagen sin espejo (x
 const mag=$('#mag'),book=mag.querySelector('.book'),sheets=[...mag.querySelectorAll('.sheet')];let magP=0,magOn=0,magG=0;
 function magSet(){sheets.forEach((s,i)=>{s.classList.toggle('f',i<magP);s.style.zIndex=i<magP?i+1:sheets.length-i});
   book.style.setProperty('--bx',magP==0?'-25%':magP==sheets.length?'25%':'0%')}
+$('#rah').append(sheets[0].querySelector('.pg.b').cloneNode(true),sheets[1].querySelector('.pg.fr').cloneNode(true));
 const RAN=36,RAF=[],rac=$('#rac'),rax2=rac.getContext('2d');let raMode=0,raI=0;
 function raLoad(){if(!raLoad.p)raLoad.p=Promise.all([...Array(RAN)].map((_,i)=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>r();im.src=R+'ra/'+String(i).padStart(2,'0')+'.jpg?v=15';RAF[i]=im})));return raLoad.p}
 function raDraw(i){raI=i;if(RAF[i]&&RAF[i].naturalWidth)rax2.drawImage(RAF[i],0,0,W,H)}
@@ -437,7 +438,7 @@ async function openMag(){if(cur||magOn)return;const g=++magG;magOn=1;document.bo
   magP=1;magSet();view(W-(REVB[0]+REVB[2]/2),REVB[1]+REVB[3]/2,3.4);await wait(700);if(g!=magG)return;
   mag.classList.add('on');mag.offsetWidth;mag.classList.add('in')}
 async function closeMag(){if(!magOn)return;const g=++magG;magOn=0;
-  if(raMode){document.body.classList.remove('raopen');await raPlay(0,1300*raI/(RAN-1),g);if(g!=magG)return;rac.style.display='none';document.body.classList.remove('magz');return}
+  if(raMode){document.body.classList.remove('raopen');await wait(260);if(g!=magG)return;await raPlay(0,1300*raI/(RAN-1),g);if(g!=magG)return;rac.style.display='none';document.body.classList.remove('magz');return}
   mag.classList.remove('in');document.body.classList.remove('magz');cam();await wait(500);if(g==magG)mag.classList.remove('on')}
 $('#rax').onclick=$('#rabk').onclick=closeMag;if(raFits())setTimeout(raLoad,4000);
 $('#magx').onclick=closeMag;mag.onclick=e=>{if(e.target==mag)closeMag()};addEventListener('keydown',e=>{if(!magOn)return;if(e.key=='Escape')closeMag()});
