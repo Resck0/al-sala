@@ -507,6 +507,9 @@ function orb(){const c=$('#v3i'),g=c.getContext('2d'),R=50,t0=performance.now(),
 function close3d(){v3.classList.remove('on');if(v3s)cancelAnimationFrame(v3s.raf)}
 addEventListener('keydown',e=>{if(e.key=='Escape')close3d()});
 </script>
+<script>/* contador: un codigo anonimo al azar por dispositivo y el numero de veces que ha entrado */
+(function(){var d,n=1;try{d=localStorage.getItem('al_d');if(!d){d=Math.random().toString(36).slice(2,6);localStorage.setItem('al_d',d)}n=(+localStorage.getItem('al_n')||0)+1;localStorage.setItem('al_n',n)}catch(e){}
+if(d)window.goatcounter={path:'/disp/'+d+(innerWidth<=760?'-movil':'-pc'),title:'Entradas: '+n}})()</script>
 <script data-goatcounter="https://resck0.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
