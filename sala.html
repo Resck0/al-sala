@@ -444,7 +444,7 @@ $('#magx').onclick=closeMag;mag.onclick=e=>{if(e.target==mag)closeMag()};addEven
 {const h=document.createElement('button');h.className='hit revhit';h.setAttribute('aria-label','Revista Alemar');h.onclick=openMag;mag._h=h;
  Object.assign(h.style,{left:REVB[0]-22+'px',top:REVB[1]-22+'px',width:REVB[2]+44+'px',height:REVB[3]+44+'px'});things.append(h);
  const tp=document.createElement('div');tp.className='revtip';tp.innerHTML='<span>Hojea nuestra revista</span>';tp.firstChild.onclick=openMag;
- const gl=document.createElement('div');gl.className='revglow';Object.assign(gl.style,{left:'1185.33px',top:'645.33px',width:'297px',height:'167px'});Object.assign(tp.style,{left:REVB[0]+REVB[2]/2+'px',top:REVB[1]-7+'px'});things.append(tp,gl)}
+ const gl=document.createElement('div');gl.className='revglow';Object.assign(gl.style,{left:'1185.33px',top:'645.33px',width:'297px',height:'167px'});Object.assign(tp.style,{left:REVB[0]+REVB[2]/2+'px',top:REVB[1]-15+'px'});things.append(tp,gl)}
 // ---------- recorrer la sala deslizando (cuando no cabe entera) ----------
 function panTo(v,smooth){if(cur)return;pan=v;room.style.transition=smooth?'transform .35s ease-out':'none';cam();clearTimeout(panTo.t);panTo.t=setTimeout(()=>room.style.transition='',smooth?400:80)}
 {let sx=null,p0=0,moved=false;const dk=$('#dock');
