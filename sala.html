@@ -83,7 +83,7 @@ body:not(.zoomed) #room{transition-duration:2.6s;transition-timing-function:cubi
 .wide.zoomed #panel{transform:translateX(105%)}.wide.zoomed .dock{left:50%}
 @media(max-width:760px){#dn{top:auto;right:.75rem!important;bottom:calc(56vh + .75rem)}#wide{top:auto;right:3.75rem!important;bottom:calc(56vh + .75rem)}
  .wide.zoomed #panel{transform:translateY(105%)}.wide #dn,.wide #wide{bottom:1rem}}
-.intro{position:fixed;right:1.4rem;bottom:5.6rem;z-index:4;background:#fffffff2;border-radius:1.1rem;padding:.85rem 1.3rem;box-shadow:0 .5rem 1.9rem #0005;transition:.5s;pointer-events:none;opacity:.6}
+.intro{position:fixed;right:1.4rem;bottom:5.6rem;z-index:4;background:#fffffff2;border-radius:1.1rem;padding:.85rem 1.3rem;box-shadow:0 .5rem 1.9rem #0005;transition:.5s;pointer-events:none}
 .intro{color:var(--acc);display:flex;flex-direction:column}#tut{display:none}
 #tut{position:fixed;inset:0;z-index:22;opacity:0;transition:opacity .5s;pointer-events:none}
 #tut.show{opacity:1;pointer-events:auto}
@@ -95,7 +95,7 @@ body:not(.zoomed) #room{transition-duration:2.6s;transition-timing-function:cubi
 #tut .dot{position:absolute;left:0;bottom:2.2rem;z-index:22;width:1.2rem;height:1.2rem;margin-left:-.6rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 .3rem #d71a2140}
 body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shadow .5s}body.tut .intro{opacity:0}.intro{max-width:calc(100vw - 2.8rem);box-sizing:border-box}.lema{height:auto;width:26.92rem;max-width:100%;display:block}
 .zoomed .intro{opacity:0;transform:translateY(0.75rem)}
-.dock{position:fixed;left:50%;bottom:1.125rem;transform:translateX(-50%);z-index:5;display:flex;gap:0.25rem;align-items:center;background:#fffffff2;border-radius:1.125rem;padding:0.5rem 0.625rem;box-shadow:0 0.5rem 1.875rem #0005;max-width:calc(100vw - 1.5rem);overflow-x:auto;scrollbar-width:none;transition:.5s}
+.dock{position:fixed;left:50%;bottom:1.125rem;transform:translateX(-50%);z-index:5;display:flex;gap:0.25rem;align-items:center;background:#fffffff2;border-radius:1.125rem;padding:0.5rem 0.625rem;box-shadow:0 0.5rem 1.875rem #0005;max-width:calc(100vw - 1.5rem);overflow-x:auto;scrollbar-width:none;transition:.5s;opacity:.6}.dock:hover,body.tut .dock{opacity:1}
 .dock b{font-size:0.625rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:500;padding:0 0.375rem 0 0.625rem;white-space:nowrap}
 .dock b:not(:first-child){border-left:1px solid var(--line);margin-left:0.375rem}
 .dock button{font-size:0.8125rem;padding:0.5rem 0.75rem;border-radius:0.625rem;white-space:nowrap}
@@ -138,7 +138,7 @@ body.tut .dock{z-index:21;box-shadow:0 0 0 200vmax #000000b8;transition:box-shad
  .ph{padding:1.125rem 1.25rem 0}.ph h2{font-size:2rem}.pb{padding:0.75rem 1.25rem 1.25rem}
  .intro h1{font-size:2.25rem}.zoomed .dock{opacity:0;pointer-events:none}
  #pro{font-size:.74rem;padding:.5rem .8rem}
- .intro{right:.75rem;bottom:5rem;padding:.6rem .9rem;border-radius:.9rem;opacity:.8}#things .revtip span{opacity:.8}.lema{width:15.17rem}
+ .intro{right:.75rem;bottom:5rem;padding:.6rem .9rem;border-radius:.9rem}#things .revtip span{opacity:.8}.dock{opacity:.8}.lema{width:15.17rem}
  #tut{display:block}
 }
 #v3{position:fixed;left:0;top:11vh;width:30vw;min-width:12rem;height:76vh;z-index:5;display:none;touch-action:none}
